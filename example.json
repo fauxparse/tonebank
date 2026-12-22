@@ -1,0 +1,54 @@
+[
+  {
+    "name": "Fuzz Lead",
+    "note": "Play the upper-register overdubs with slow vibrato and let sustained notes bloom over the rhythm.",
+    "pickup": "Bridge",
+    "volume": 10,
+    "tone": 8,
+    "blocks": [
+      { "slot": "NR", "model": "Gate 2", "values": [21, 5, 75] },
+      { "slot": "DST", "model": "Lazaro", "values": [91, 49, 40] },
+      { "slot": "EQ", "model": "Guitar EQ 1", "values": [-4, 0, 4, 3, -2, 49] },
+      { "slot": "DLY", "model": "Tape", "values": [13, 19, 340, "Off", "On"] },
+      { "slot": "RVB", "model": "Plate", "values": [12, 32, 55, "On"] }
+    ]
+  },
+  {
+    "name": "Clean Intro",
+    "note": "Pick the high-string melody lightly and let the overlapping notes ring.",
+    "pickup": "Both",
+    "volume": 9,
+    "tone": 10,
+    "blocks": [
+      { "slot": "PRE", "model": "COMP", "values": [35, 53] },
+      { "slot": "EQ", "model": "Guitar EQ 1", "values": [-3, -1, 0, 2, 2, 50] },
+      { "slot": "RVB", "model": "Room", "values": [14, 18, 28, "On"] }
+    ]
+  },
+  {
+    "name": "Verse",
+    "note": "Use relaxed, even strumming and leave space around the vocal.",
+    "pickup": "Both",
+    "volume": 9,
+    "tone": 9,
+    "blocks": [
+      { "slot": "PRE", "model": "COMP", "values": [27, 52] },
+      { "slot": "DST", "model": "Blues OD", "values": [12, 54, 47] },
+      { "slot": "EQ", "model": "Guitar EQ 1", "values": [-3, -1, 1, 1, 1, 50] },
+      { "slot": "RVB", "model": "Room", "values": [11, 15, 25, "On"] }
+    ]
+  },
+  {
+    "name": "Chorus Fuzz",
+    "note": "Hit broad power chords on the chorus downbeats and let the fuzz sustain between changes.",
+    "pickup": "Bridge",
+    "volume": 10,
+    "tone": 9,
+    "blocks": [
+      { "slot": "NR", "model": "Gate 2", "values": [24, 5, 65] },
+      { "slot": "DST", "model": "Lazaro", "values": [86, 46, 40] },
+      { "slot": "EQ", "model": "Guitar EQ 1", "values": [-3, 2, 2, 1, -2, 48] },
+      { "slot": "RVB", "model": "Room", "values": [6, 10, 20, "On"] }
+    ]
+  }
+]
