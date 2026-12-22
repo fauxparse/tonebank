@@ -136,7 +136,34 @@ type TrackRow = {
   discNumber: number;
   trackNumber: number;
 };
-export async function tracklist(id: number) {
+export async function tracklist(id?: number, artist?: string, title?: string) {
+  if (id) {
+    try {
+      return await collectionTracks(id);
+    } catch (error) {
+      if (!artist || !title) throw error;
+    }
+  }
+  if (!artist || !title) throw Error("Missing album details.");
+  const signal = AbortSignal.timeout(9000);
+  for (const entity of ["album", "song"]) {
+    const rows = await catalogRows(
+      "search",
+      { term: artist + " " + title, entity, limit: "50" },
+      signal,
+    );
+    const match = rows.find(
+      (row) =>
+        row.collectionId &&
+        normalize(row.artistName ?? "") === normalize(artist) &&
+        normalize(row.collectionName ?? "") === normalize(title),
+    );
+    if (match?.collectionId) return collectionTracks(match.collectionId);
+  }
+  throw Error("No matching album found.");
+}
+
+async function collectionTracks(id: number) {
   const response = await fetch(
     "https://itunes.apple.com/lookup?" +
       new URLSearchParams({ id: String(id), entity: "song", limit: "200" }),

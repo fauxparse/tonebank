@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { search } from "../server/search";
+import { search, tracklist } from "../server/search";
 
 const radiohead = { artistId: 657515, artistName: "Radiohead" };
 const reminder = {
@@ -96,3 +96,29 @@ test("uses the artist found when another artist search times out", async () => {
     expect.objectContaining({ kind: "Song", title: reminder.trackName }),
   );
 });
+
+test.each([undefined, 999])(
+  "resolves the album from song results with collection ID %s",
+  async (id) => {
+    vi.stubGlobal("fetch", async (input: string) => {
+      const { pathname, searchParams } = new URL(input);
+      if (pathname === "/lookup") {
+        return Response.json({
+          results: searchParams.get("id") === String(reminder.collectionId) ? [reminder] : [],
+        });
+      }
+      return Response.json({
+        results:
+          searchParams.get("entity") === "album"
+            ? [
+                { ...reminder, artistName: "Other", collectionId: 123 },
+                { ...reminder, collectionName: "Other", collectionId: 456 },
+              ]
+            : [reminder],
+      });
+    });
+    expect(await tracklist(id, "Radiohead", reminder.collectionName)).toEqual([
+      { title: reminder.trackName, artist: "Radiohead" },
+    ]);
+  },
+);

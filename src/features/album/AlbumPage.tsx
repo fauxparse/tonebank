@@ -33,12 +33,15 @@ function Album({ record }: { record: Song }) {
   const hasTracks = !!album?.tracks.length;
   const [restarting, setRestarting] = useState(false);
   const manual = album?.manual ?? "";
+  const [editing, setEditing] = useState(!!manual);
+  const params = new URLSearchParams({ artist: record.artist, title: record.title });
+  if (record.collectionId) params.set("id", String(record.collectionId));
   const lookup = useQuery({
-    queryKey: ["tracks", record.collectionId],
-    queryFn: () => api<TrackTitle[]>("tracks?id=" + record.collectionId),
-    enabled: !!record.collectionId && !hasTracks,
+    queryKey: ["tracks", params.toString()],
+    queryFn: () => api<TrackTitle[]>("tracks?" + params),
+    enabled: !editing && !hasTracks,
     staleTime: Infinity,
-    retry: 1,
+    retry: false,
   });
   useEffect(() => {
     if (lookup.data && album?.source) batch.resolveTracks(lookup.data);
@@ -203,9 +206,20 @@ function Album({ record }: { record: Song }) {
           </Button>
         </div>
       </section>
-      {!hasTracks && !lookup.data && !lookup.isFetching && (
+      {!hasTracks && lookup.isError && !lookup.isFetching && !editing && (
+        <div className="mt-6 flex flex-wrap items-center gap-4">
+          Track list unavailable.
+          <Button variant="secondary" onClick={() => void lookup.refetch()}>
+            Try again
+          </Button>
+          <button className="font-bold text-rust" onClick={() => setEditing(true)}>
+            Enter manually
+          </button>
+        </div>
+      )}
+      {!hasTracks && editing && (
         <label className="mt-6 block font-bold">
-          {lookup.isError ? "Track list unavailable. " : ""}Enter one track per line
+          Enter one track per line
           <textarea
             className="mt-2 block w-full rounded border border-ink/30 bg-white/50 p-3 font-normal"
             rows={5}

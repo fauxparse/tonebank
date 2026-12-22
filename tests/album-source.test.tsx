@@ -13,11 +13,23 @@ test("a standalone song carries its edited patches into the album and skips gene
     .mockResolvedValueOnce(Response.json(songs))
     .mockResolvedValueOnce(Response.json([initial.patches[1]]));
   vi.stubGlobal("fetch", fetcher);
+  localStorage.setItem(
+    "current",
+    JSON.stringify({
+      ...initial,
+      track: { ...initial.track, collectionId: undefined },
+    }),
+  );
   history.replaceState(null, "", "/?recording=today");
   await import("../src/main");
   fireEvent.click(await screen.findByRole("button", { name: "Neck" }));
   fireEvent.click(screen.getByTitle("Open album"));
   await screen.findByText("1 / 2 tracks ready");
+  const params = new URL(fetcher.mock.calls[0][0], location.href).searchParams;
+  expect(Object.fromEntries(params)).toEqual({
+    artist: initial.track.artist,
+    title: initial.track.album,
+  });
   fireEvent.click(screen.getByRole("button", { name: /Today.*4 patches/ }));
   await screen.findByRole("heading", { name: "Today" });
   expect(screen.getByRole("button", { name: "Neck" }).getAttribute("aria-pressed")).toBe("true");

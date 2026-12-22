@@ -17,8 +17,14 @@ export const api =
       )
         throw Error("Local requests only");
       if (url.pathname === "/api/tracks") {
-        const id = z.coerce.number().int().positive().parse(url.searchParams.get("id"));
-        return res.end(JSON.stringify(await tracklist(id)));
+        const { id, artist, title } = z
+          .object({
+            id: z.coerce.number().int().positive().optional(),
+            artist: z.string().trim().optional(),
+            title: z.string().trim().optional(),
+          })
+          .parse(Object.fromEntries(url.searchParams));
+        return res.end(JSON.stringify(await tracklist(id, artist, title)));
       }
       if (url.pathname === "/api/search")
         return res.end(JSON.stringify(await search(url.searchParams.get("q") || "")));

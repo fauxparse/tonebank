@@ -36,11 +36,13 @@ test("inspect an effect, save a patch, generate an album and recall the saved pa
   const fetcher = vi
     .fn()
     .mockResolvedValueOnce(Response.json([album]))
+    .mockResolvedValueOnce(Response.json({ error: "Unavailable" }, { status: 503 }))
     .mockResolvedValueOnce(Response.json([example[1]]));
   vi.stubGlobal("fetch", fetcher);
   fireEvent.change(screen.getByLabelText("Find music"), { target: { value: "Gish" } });
   fireEvent.click(await screen.findByText("Gish"));
   await screen.findByRole("heading", { name: "Gish" });
+  fireEvent.click(await screen.findByText("Enter manually"));
   fireEvent.change(screen.getByRole("textbox", { name: /one track per line/ }), {
     target: { value: "Siva\nCrush" },
   });
@@ -50,8 +52,8 @@ test("inspect an effect, save a patch, generate an album and recall the saved pa
   await screen.findByText("Generate all 2 tracks");
   fireEvent.click(screen.getByText("Overview"));
   await screen.findByText("Save this patch");
-  expect(fetcher).toHaveBeenCalledTimes(2);
-  expect(JSON.parse(fetcher.mock.calls[1][1].body)).toMatchObject({
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  expect(JSON.parse(fetcher.mock.calls[2][1].body)).toMatchObject({
     track: album,
     config: { provider: "GLM", effort: "enabled" },
   });
