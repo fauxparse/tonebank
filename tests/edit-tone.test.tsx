@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { test, expect, vi } from "vitest";
 import { screen, fireEvent } from "@testing-library/react";
+import * as publication from "../src/features/library/publication";
 import { initial } from "../src/features/patches/session";
 
 test("tone edits follow a track through the album and saved tabs, and reset independently", async () => {
@@ -16,7 +17,9 @@ test("tone edits follow a track through the album and saved tabs, and reset inde
   );
   history.replaceState(null, "", "/?recording=today&album=itunes-721207206");
   await import("../src/main");
-  fireEvent.click(await screen.findByText("Save all 4 patches"));
+  const saveAll = await screen.findByText("Save all 4 patches");
+  expect(screen.queryByRole("button", { name: "Download Fuzz Lead" })).toBeNull();
+  fireEvent.click(saveAll);
   const knob = screen.getByRole("slider", { name: "Sustain" });
   knob.setPointerCapture = vi.fn();
   vi.spyOn(knob, "getBoundingClientRect").mockReturnValue(new DOMRect(60, 160, 80, 80));
@@ -60,6 +63,12 @@ test("tone edits follow a track through the album and saved tabs, and reset inde
   fireEvent.click(screen.getByRole("button", { name: /02 Clean Intro/ }));
   await screen.findByRole("button", { name: /02 Clean Intro/, pressed: true });
   fireEvent.click(screen.getByRole("button", { name: "Decrease Tone" }));
+  const download = vi.spyOn(publication, "downloadPatch").mockImplementation(() => {});
+  fireEvent.click(screen.getByRole("button", { name: "Download Clean Intro" }));
+  expect(download).toHaveBeenCalledWith(
+    expect.objectContaining({ index: 1, patches: stored("current").patches }),
+  );
+  download.mockRestore();
   fireEvent.click(screen.getByRole("link", { name: /Saved/ }));
   fireEvent.click(await screen.findByText("Today · Fuzz Lead"));
   fireEvent.click(await screen.findByRole("button", { name: "Reset tone" }));

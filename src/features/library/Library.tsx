@@ -1,4 +1,4 @@
-import { downloadPatch } from "./publication";
+import { DownloadPatch } from "./DownloadPatch";
 import { useState } from "react";
 import type { Session } from "../patches/session";
 import { Modal } from "../../ui/Modal";
@@ -41,14 +41,7 @@ export function Library() {
                 <small className="block truncate text-muted">{s.track.artist}</small>
               </span>
             </button>
-            <Button
-              variant="ghost"
-              title="Export JSON for GitHub Pages"
-              aria-label={"Export " + s.patches[s.index].name}
-              onClick={() => downloadPatch(s)}
-            >
-              <Icon name="download" />
-            </Button>
+            <DownloadPatch session={s} />
             <Button
               variant="ghost"
               title="Rename patch"

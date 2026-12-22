@@ -1,3 +1,4 @@
+import { DownloadPatch } from "../library/DownloadPatch";
 import { Finder } from "../search/Finder";
 import { Link } from "@tanstack/react-router";
 import { SimilarPatches } from "../library/SimilarPatches";
@@ -127,15 +128,18 @@ export function Workspace() {
             Reset tone
           </button>
         )}
-        <button
-          onClick={toggleSave}
-          aria-pressed={isSaved}
-          title={isSaved ? "Remove " + patch.name + " from saved patches" : "Save " + patch.name}
-          className="ml-auto flex items-center gap-2 py-3 text-sm font-bold text-rust hover:text-ink"
-        >
-          <Icon name={isSaved ? "check" : "bookmark"} size={17} />
-          {isSaved ? "Patch saved" : "Save this patch"}
-        </button>
+        <div className="ml-auto flex items-center gap-1">
+          <button
+            onClick={toggleSave}
+            aria-pressed={isSaved}
+            title={isSaved ? "Remove " + patch.name + " from saved patches" : "Save " + patch.name}
+            className="flex items-center gap-2 py-3 text-sm font-bold text-rust hover:text-ink"
+          >
+            <Icon name={isSaved ? "check" : "bookmark"} size={17} />
+            {isSaved ? "Patch saved" : "Save this patch"}
+          </button>
+          {isSaved && <DownloadPatch session={session} inline />}
+        </div>
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_284px]">
         <SignalChain
