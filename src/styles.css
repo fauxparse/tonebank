@@ -1,31 +1,53 @@
 @import "tailwindcss";
 @theme {
-  --font-sans: "Inter Variable", sans-serif;
+  --font-sans: "DM Sans Variable", sans-serif;
+  --font-display: "Barlow Condensed", Impact, sans-serif;
+  --font-brand: "Archivo Black", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
-  --color-mint: #7ceac1;
-  --color-muted: #a4a6b2;
-  --color-panel: #191b20;
-  --color-line: #303238;
+  --color-paper: #f3efe5;
+  --color-ink: #20201c;
+  --color-flame: #ff5b24;
+  --color-rust: #ae3613;
+  --color-pencil: #666258;
+  --color-muted: #bfbbb1;
+  --color-panel: #282824;
+  --color-line: #484841;
+  --background-image-grain: url("/grain.svg");
 }
 @theme inline {
   --color-effect: var(--accent);
 }
 @layer base {
   :root {
-    color-scheme: dark;
-    background: #101114;
-    color: #f4f5f8;
+    @apply bg-paper bg-grain text-ink;
   }
-  button,
-  select {
+  button {
     cursor: pointer;
   }
   button:focus-visible,
   a:focus-visible {
-    outline: 2px solid var(--color-mint);
+    outline: 2px solid var(--color-flame);
     outline-offset: 2px;
   }
   h2 {
-    @apply text-lg font-semibold tracking-tight;
+    @apply text-lg font-bold tracking-tight;
+  }
+  ::selection {
+    background: #ffbf93;
+    color: #201d19;
+  }
+}
+@utility lettering {
+  @apply font-mono text-[11px] uppercase tracking-[.12em];
+}
+@utility hardware {
+  @apply rounded-lg border border-black/80 bg-panel bg-grain text-paper shadow-[inset_0_1px_0_#ffffff26,0_3px_0_#141411,0_8px_12px_-5px_#231f1640];
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
   }
 }

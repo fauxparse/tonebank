@@ -7,16 +7,16 @@ export function Library() {
   const { saved, recall, confirmRemoval } = useTonebank();
   return (
     <>
-      <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted hover:text-white">
+      <Link to="/" className="inline-flex items-center gap-2 text-sm text-pencil hover:text-rust">
         <Icon name="back" size={17} />
         Back
       </Link>
-      <h1 className="my-5 text-3xl font-bold tracking-tight">Saved patches</h1>
-      {saved.length === 0 && <p className="text-muted">No saved patches yet.</p>}
+      <h1 className="my-5 font-display uppercase text-5xl font-extrabold">Saved patches</h1>
+      {saved.length === 0 && <p className="text-pencil">No saved patches yet.</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         {saved.map((s) => (
           <article
-            className="flex items-center gap-2 rounded-2xl border border-line bg-panel p-3 hover:border-white/20"
+            className="flex items-center gap-2 hardware p-3 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
             key={s.id + s.index}
           >
             <button

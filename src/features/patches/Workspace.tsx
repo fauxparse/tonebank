@@ -1,3 +1,4 @@
+import { LevelMeter } from "./LevelMeter";
 import { motion } from "motion/react";
 import { useTonebank } from "../../app/useTonebank";
 import { Recording } from "./Recording";
@@ -12,14 +13,14 @@ export function Workspace() {
   const patch = patches[index];
   if (generate.isPending || generate.isError)
     return (
-      <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-panel p-6">
+      <section className="flex flex-wrap items-center gap-4 hardware p-6">
         <Cover song={generate.variables} />
-        <div className="flex-1">
+        <div className="min-w-0 flex-1 wrap-anywhere" role="status">
           <h2>{generate.variables.title}</h2>
           <p className="text-sm text-muted">{generate.error?.message || "Generating patches…"}</p>
         </div>
         {generate.isPending ? (
-          <Icon name="loading" className="animate-spin" />
+          <LevelMeter />
         ) : (
           <Button onClick={() => request(generate.variables)}>Retry</Button>
         )}
@@ -33,21 +34,23 @@ export function Workspace() {
       <Recording />
       <nav
         aria-label="Patches"
-        className="my-5 flex gap-5 overflow-x-auto border-b border-line sm:gap-8"
+        className="mt-6 mb-5 flex gap-5 overflow-x-auto border-y border-ink/20 sm:gap-8"
       >
         {patches.map((p, i) => (
           <button
             key={i}
             aria-pressed={index === i}
             onClick={() => setSession({ ...session, index: i })}
-            className="relative flex items-center gap-2.5 px-0.5 pt-2 pb-4 text-sm font-semibold whitespace-nowrap text-muted transition-colors hover:text-white aria-pressed:text-mint"
+            className="relative flex items-center gap-2.5 group px-0.5 py-4 text-sm font-bold whitespace-nowrap text-pencil transition-colors hover:text-rust aria-pressed:text-ink"
           >
-            <span className="font-mono text-xs opacity-70">0{i + 1}</span>
+            <span className="rounded-xs px-1.5 py-0.5 font-mono text-xs transition-colors bg-ink/8 group-aria-pressed:bg-flame group-aria-pressed:text-ink">
+              0{i + 1}
+            </span>
             {p.name}
             {index === i && (
               <motion.span
                 layoutId="patch"
-                className="absolute inset-x-0 bottom-0 h-0.5 rounded bg-mint"
+                className="absolute inset-x-0 bottom-0 h-0.75 bg-flame"
               />
             )}
           </button>
@@ -57,8 +60,8 @@ export function Workspace() {
         <SignalChain key={id} patch={patch} />
         <RigSettings patch={patch} />
       </div>
-      <p className="mt-5 flex items-start gap-3 text-sm leading-relaxed text-muted">
-        <Icon className="shrink-0 text-mint" name="music" />
+      <p className="mt-6 flex items-start gap-3 text-[15px] leading-relaxed text-pencil">
+        <Icon className="shrink-0 text-rust" name="music" />
         {patch.note}
       </p>
     </>

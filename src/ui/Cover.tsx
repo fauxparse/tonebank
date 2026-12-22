@@ -5,7 +5,9 @@ export function Cover({ song, large = false }: { song: Song; large?: boolean }) 
     <span
       className={
         "relative grid place-items-center shrink-0 overflow-hidden bg-zinc-800 " +
-        (large ? "size-23 sm:size-32 rounded-xl shadow-xl" : "size-12 rounded-lg")
+        (large
+          ? "size-23 sm:size-36 rounded-xs shadow-[0_3px_8px_#201a1255,inset_0_0_0_1px_#fff5]"
+          : "size-12 rounded-xs")
       }
     >
       <Icon name="record" />

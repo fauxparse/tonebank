@@ -11,15 +11,27 @@ export function Layout() {
   const { config, configure, request, saved, removing, remove, confirmRemoval } = state;
   return (
     <TonebankContext.Provider value={state}>
-      <header className="border-b border-white/8 bg-panel/50">
-        <div className={wrap + " flex h-16 sm:h-18 items-center gap-3 sm:gap-5"}>
-          <Link to="/" className="flex items-center gap-2 text-[22px] font-bold tracking-[-.05em]">
-            <Icon name="wave" size={34} className="text-mint" />
+      <header className="bg-ink bg-grain text-paper shadow-sm">
+        <div
+          className={
+            wrap +
+            " grid grid-cols-[1fr_auto] items-center gap-y-4 py-4 md:grid-cols-[auto_1fr_auto] md:gap-10 md:py-5 lg:gap-16"
+          }
+        >
+          <Link
+            to="/"
+            className="group flex w-fit items-center gap-2.5 font-brand text-[24px] tracking-[-.075em]"
+          >
+            <img
+              src="/icon.svg"
+              className="size-9 motion-safe:transition-transform motion-safe:group-hover:scale-105"
+              alt=""
+            />
             Tonebank
           </Link>
           <Link
             to="/saved"
-            className="ml-auto flex items-center gap-2 text-sm font-medium hover:text-mint [&.active]:text-mint"
+            className="col-start-2 row-start-1 md:col-start-3 ml-auto flex items-center gap-2 text-sm font-bold transition-colors hover:text-flame [&.active]:text-flame"
           >
             <Icon name="bookmark" size={19} />
             Saved{" "}
@@ -27,13 +39,13 @@ export function Layout() {
               {saved.length}
             </span>
           </Link>
+          <div className="col-span-2 flex gap-2 md:col-span-1 md:col-start-2 md:row-start-1">
+            <Finder choose={request} />
+            <SettingsPopover config={config} save={configure} />
+          </div>
         </div>
       </header>
       <main className={wrap + " py-6 sm:py-8"}>
-        <div className="mb-6 flex gap-2 sm:gap-3">
-          <Finder choose={request} />
-          <SettingsPopover config={config} save={configure} />
-        </div>
         <Outlet />
       </main>
       {removing && (

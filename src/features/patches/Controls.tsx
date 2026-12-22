@@ -13,10 +13,20 @@ export function controlLayout(block: Block) {
 function Dial({ ratio }: { ratio: number }) {
   const angle = 280 * ratio;
   return (
-    <div className="relative grid size-18 place-items-center sm:size-21" aria-hidden>
+    <div className="relative grid size-19 place-items-center sm:size-23" aria-hidden>
+      <svg viewBox="0 0 100 100" className="absolute size-full stroke-paper/60">
+        {Array.from({ length: 21 }, (_, i) => (
+          <path
+            key={i}
+            d={i % 5 === 0 ? "M50 0v5" : "M50 2v3"}
+            transform={`rotate(${i * 14 - 140} 50 50)`}
+            strokeWidth={i % 5 === 0 ? 2 : 1}
+          />
+        ))}
+      </svg>
       <svg
         viewBox="0 0 90 90"
-        className="absolute inset-0 size-full rotate-[130deg] fill-none stroke-3"
+        className="absolute size-[88%] rotate-[130deg] fill-none stroke-[2.5]"
       >
         <circle
           cx="45"
@@ -37,14 +47,14 @@ function Dial({ ratio }: { ratio: number }) {
           className="stroke-effect"
         />
       </svg>
-      <div className="grid size-[75%] place-items-center rounded-full bg-linear-to-b from-[#656870] via-[#36393e] to-[#15161b] shadow-[0_4px_7px_#000a,0_0_0_2px_#101116,inset_0_1px_#aaa]">
+      <div className="grid size-[69%] place-items-center rounded-full bg-[repeating-conic-gradient(#141410_0deg_4deg,#393934_4deg_8deg)] shadow-[0_5px_7px_#000c,0_0_0_2px_#10100f,inset_0_1px_#fff4]">
         <motion.div
           initial={false}
           transition={sweep}
           animate={{ rotate: angle - 140 }}
-          className="flex size-[84%] justify-center rounded-full bg-[#303137] shadow-inner"
+          className="flex size-[82%] justify-center rounded-full bg-linear-to-b from-[#55554d] to-[#292924] shadow-[0_1px_3px_#000b,inset_0_1px_#fff3]"
         >
-          <i className="-mt-1 h-[28%] w-[3px] rounded-full bg-white" />
+          <i className="-mt-1 h-[36%] w-[3px] rounded-xs bg-paper" />
         </motion.div>
       </div>
     </div>
@@ -52,7 +62,7 @@ function Dial({ ratio }: { ratio: number }) {
 }
 function Fader({ ratio }: { ratio: number }) {
   return (
-    <div aria-hidden className="relative my-1 h-16 w-1.5 rounded bg-black/60 sm:h-19">
+    <div aria-hidden className="relative my-1 h-17 w-1.5 rounded bg-black/60 sm:h-21">
       <div className="absolute inset-x-0 top-1/2 -mx-3 h-px bg-white/20" />
       <motion.div
         initial={false}
@@ -97,7 +107,7 @@ export function Controls({ block }: { block: Block }) {
                 <Dial ratio={ratio} />
               )
             ) : (
-              <div className="grid h-18 place-items-center sm:h-21">
+              <div className="grid h-19 place-items-center sm:h-23">
                 <div className="flex w-12 rounded-full bg-black/50 p-1">
                   <i
                     className={
@@ -109,8 +119,8 @@ export function Controls({ block }: { block: Block }) {
                 </div>
               </div>
             )}
-            <span className="text-[13px] font-medium text-white/90">{band || label}</span>
-            <code className="text-effect">
+            <span className="text-[13px] font-semibold text-paper">{band || label}</span>
+            <code className="font-mono text-[15px] text-effect">
               {band && Number(value) > 0 ? "+" : ""}
               {value}
               {unit}

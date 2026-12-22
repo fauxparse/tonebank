@@ -47,7 +47,7 @@ export function Finder({ choose }: { choose: (song: Song) => void }) {
   }
   return (
     <div
-      className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-line bg-panel px-3 sm:px-4 h-13 text-muted focus-within:border-mint/60 transition-colors"
+      className="relative flex min-w-0 flex-1 items-center gap-3 rounded-md border border-line bg-black/20 px-3 sm:px-4 h-11 text-muted focus-within:border-flame focus-within:bg-black/30 focus-within:text-flame transition-colors"
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) show(false);
       }}
@@ -88,7 +88,7 @@ export function Finder({ choose }: { choose: (song: Song) => void }) {
         <kbd className="hidden sm:block text-xs rounded border border-white/10 px-2 py-0.5">/</kbd>
       )}
       {open && q.trim() && (
-        <div className="absolute top-full left-0 mt-2 z-30 max-h-[55dvh] w-[92vw] sm:w-full overflow-auto rounded-xl border border-line bg-[#202228] shadow-2xl p-1.5 [&_p]:p-3">
+        <div className="absolute top-full left-0 mt-2 z-30 text-muted max-h-[55dvh] w-[92vw] md:w-full overflow-auto rounded-md border border-line bg-[#2c2b26] shadow-2xl p-1.5 [&_p]:p-3">
           {!items.length && (
             <p>
               {q.trim().length < 2
@@ -103,7 +103,7 @@ export function Finder({ choose }: { choose: (song: Song) => void }) {
               id={"r" + i}
               key={i}
               className={
-                "flex w-full items-center text-left gap-3 rounded-lg p-2 hover:bg-white/10 " +
+                "flex w-full items-center text-left gap-3 rounded-md p-2 hover:bg-white/10 " +
                 (i === pos ? "bg-white/5" : "")
               }
               onClick={() => select(s)}
@@ -119,7 +119,7 @@ export function Finder({ choose }: { choose: (song: Song) => void }) {
             </button>
           ))}
           <button
-            className="sticky -bottom-1.5 flex w-full items-center gap-3 border-t border-white/10 bg-[#202228] p-3 hover:text-mint"
+            className="sticky -bottom-1.5 flex w-full items-center gap-3 border-t border-white/10 bg-[#2c2b26] p-3 hover:text-flame"
             id={"r" + items.length}
             onClick={() => edit(true)}
           >
