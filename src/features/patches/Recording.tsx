@@ -1,15 +1,16 @@
 import { useTonebank } from "../../app/useTonebank";
 import { Button } from "../../ui/Button";
 import { RecordSleeve } from "./RecordSleeve";
-import { motion } from "motion/react";
+
 import { Icon } from "../../ui/Icon";
 export function Recording() {
   const {
-    session: { track },
+    session: { track, patches },
     request,
-    isSaved,
-    toggleSave,
+    savedIndices,
+    saveAll,
   } = useTonebank();
+  const allSaved = savedIndices.size === patches.length;
   return (
     <section className="flex flex-wrap items-center gap-5 sm:gap-7">
       <RecordSleeve track={track} />
@@ -41,16 +42,16 @@ export function Recording() {
             size={18}
           />
         </Button>
-        <Button className="min-w-36 flex-1" onClick={toggleSave}>
-          <motion.span
-            key={String(isSaved)}
-            initial={isSaved ? { scale: 0.45, rotate: -30 } : false}
-            animate={{ scale: 1, rotate: 0 }}
+        {patches.length > 1 && (
+          <Button
+            className="min-w-36 flex-1 disabled:cursor-default disabled:opacity-70"
+            disabled={allSaved}
+            onClick={saveAll}
           >
-            <Icon name={isSaved ? "check" : "bookmark"} size={18} />
-          </motion.span>
-          {isSaved ? "Saved" : "Save patch"}
-        </Button>
+            <Icon name={allSaved ? "check" : "bookmark"} size={18} />
+            {allSaved ? "All saved" : "Save all " + patches.length + " patches"}
+          </Button>
+        )}
       </div>
     </section>
   );

@@ -1,10 +1,15 @@
+import { useState } from "react";
+import type { Session } from "../patches/session";
+import { Modal } from "../../ui/Modal";
+import { Field, Input } from "../../ui/Fields";
 import { Link } from "@tanstack/react-router";
 import { useTonebank } from "../../app/useTonebank";
 import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
 import { Cover } from "../../ui/Cover";
 export function Library() {
-  const { saved, recall, confirmRemoval } = useTonebank();
+  const { saved, recall, confirmRemoval, rename } = useTonebank();
+  const [editing, edit] = useState<Session>();
   return (
     <>
       <Link to="/" className="inline-flex items-center gap-2 text-sm text-pencil hover:text-rust">
@@ -31,12 +36,45 @@ export function Library() {
                 <small className="block truncate text-muted">{s.track.artist}</small>
               </span>
             </button>
+            <Button
+              variant="ghost"
+              title="Rename patch"
+              aria-label={"Rename " + s.patches[s.index].name}
+              onClick={() => edit(s)}
+            >
+              <Icon name="edit" />
+            </Button>
             <Button aria-label="Delete" variant="ghost" onClick={() => confirmRemoval(s)}>
               <Icon name="delete" />
             </Button>
           </article>
         ))}
       </div>
+      {editing && (
+        <Modal title="Rename patch" close={() => edit(undefined)}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              rename(editing, String(new FormData(e.currentTarget).get("name")));
+              edit(undefined);
+            }}
+          >
+            <Field>
+              Patch name
+              <Input
+                name="name"
+                defaultValue={editing.patches[editing.index].name}
+                required
+                pattern=".*\S.*"
+                maxLength={80}
+                onFocus={(e) => e.target.select()}
+                autoFocus
+              />
+            </Field>
+            <Button className="w-full">Rename</Button>
+          </form>
+        </Modal>
+      )}
     </>
   );
 }

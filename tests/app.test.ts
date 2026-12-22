@@ -19,8 +19,11 @@ test("inspect an effect, save a patch, generate an album and recall the saved pa
   await import("../src/main");
   fireEvent.click(await screen.findByText("Guitar EQ 1"));
   expect(screen.getByText("125 Hz")).toBeTruthy();
-  fireEvent.click(screen.getByText("Save patch"));
+  fireEvent.click(screen.getByText("Save this patch"));
   expect(JSON.parse(localStorage.getItem("saved")!)).toHaveLength(1);
+  fireEvent.click(screen.getByText("Save all 4 patches"));
+  expect(JSON.parse(localStorage.getItem("saved")!)).toHaveLength(4);
+  expect(screen.getByText("All saved").closest("button")?.disabled).toBe(true);
   const album = {
     title: "Gish",
     album: "Gish",
@@ -42,7 +45,20 @@ test("inspect an effect, save a patch, generate an album and recall the saved pa
     config: { provider: "GLM", effort: "enabled" },
   });
   fireEvent.click(screen.getByRole("link", { name: /Saved/ }));
-  fireEvent.click(await screen.findByText("Today · Fuzz Lead"));
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  fireEvent.click(await screen.findByRole("button", { name: "Rename Fuzz Lead" }));
+  fireEvent.change(screen.getByLabelText("Patch name"), { target: { value: "  Big lead  " } });
+  fireEvent.click(screen.getByText("Rename"));
+  expect(screen.getByText("Today · Big lead")).toBeTruthy();
+  fireEvent.click(screen.getByText("Today · Chorus Fuzz"));
+  await screen.findByRole("heading", { name: "Today" });
+  expect(screen.getByRole("button", { name: /01 Big lead/ })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /01 Big lead/ }));
+  fireEvent.click(screen.getByText(/% match/));
+  expect(screen.getByText("Lazaro · Sustain")).toBeTruthy();
+  expect(JSON.parse(localStorage.getItem("current")!).patches[0].name).toBe("Big lead");
   expect(await screen.findByRole("heading", { name: "Today" })).toBeTruthy();
 });
 test("distinguishes the Scream OD Fat switch from a dial", () => {

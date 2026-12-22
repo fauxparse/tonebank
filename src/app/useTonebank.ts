@@ -30,7 +30,28 @@ export function useTonebankState() {
     setSession(entry);
     void navigate({ to: "/" });
   }
-  const isSaved = saved.some((s) => s.id === session.id && s.index === session.index);
+  const savedIndices = new Set(saved.filter((s) => s.id === session.id).map((s) => s.index));
+  const isSaved = savedIndices.has(session.index);
+  function saveAll() {
+    // Keep the song together in tab order, even if some tabs were saved earlier.
+    const recording = session.patches.map((_, index) => ({ ...session, index }));
+    setSaved([...recording, ...saved.filter((s) => s.id !== session.id)]);
+  }
+  function rename(target: Session, name: string) {
+    if (!name.trim()) return;
+    // Sibling tabs share a recording snapshot, including when recalled from storage.
+    function update(entry: Session) {
+      if (entry.id !== target.id) return entry;
+      return {
+        ...entry,
+        patches: entry.patches.map((patch, i) =>
+          i === target.index ? { ...patch, name: name.trim() } : patch,
+        ),
+      };
+    }
+    setSaved(saved.map(update));
+    if (session.id === target.id) setSession(update(session));
+  }
   function toggleSave() {
     if (isSaved) confirmRemoval(session);
     else setSaved([session, ...saved]);
@@ -52,6 +73,9 @@ export function useTonebankState() {
     recall,
     isSaved,
     toggleSave,
+    savedIndices,
+    saveAll,
+    rename,
     remove,
   };
 }
