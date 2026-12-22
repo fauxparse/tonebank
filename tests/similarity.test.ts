@@ -1,6 +1,7 @@
 import { test, expect } from "vitest";
 import { initial } from "../src/features/patches/session";
 import { differences, similarity, similarPatches } from "../src/features/library/similarity";
+import { defaultAmp } from "../src/shared/rig";
 const lead = initial.patches[0];
 test("ranks related sounds across recordings without matching on the name", () => {
   const alternate = structuredClone(initial);
@@ -37,5 +38,15 @@ test("compares the order, pickup, EQ and delay units", () => {
     expect.stringContaining("Plate → DLY Tape"),
     "-2 dB",
     "380 ms",
+  ]);
+});
+test("compares edited amp settings against the original clean rig", () => {
+  expect(similarity(lead, { ...lead, amp: defaultAmp })).toBe(1);
+  const drive = { ...lead, amp: { ...defaultAmp, channel: "Drive 1" as const, gain: 7, bass: 4 } };
+  expect(similarity(lead, drive)).toBeLessThan(0.72);
+  expect(differences(lead, drive)).toEqual([
+    { label: "Amp channel", current: "Clean", saved: "Drive 1" },
+    { label: "Amp gain", current: "—", saved: 7 },
+    { label: "Amp bass", current: 5, saved: 4 },
   ]);
 });

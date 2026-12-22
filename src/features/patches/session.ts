@@ -1,6 +1,12 @@
 import type { Song, Patch } from "../../shared/rig";
 import demo from "./example.json";
-export type Session = { track: Song; patches: Patch[]; id: string; index: number };
+export type Session = {
+  track: Song;
+  patches: Patch[];
+  id: string;
+  index: number;
+  originals?: Record<number, Patch>;
+};
 export const initial: Session = {
   id: "today",
   track: {

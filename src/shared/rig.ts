@@ -29,14 +29,26 @@ export function labels({ slot, model }: Block) {
     []
   );
 }
+const level = z.number().min(0).max(10);
+const amp = z.object({
+  channel: z.enum(["Clean", "Drive 1", "Drive 2"]),
+  bass: level,
+  mid: level,
+  treble: level,
+  reverb: level,
+  gain: level,
+});
+export type Amp = z.infer<typeof amp>;
+export const defaultAmp: Amp = { channel: "Clean", bass: 5, mid: 5, treble: 5, reverb: 0, gain: 5 };
 export const patches = z
   .array(
     z.object({
       name: z.string().min(1),
       note: z.string(),
       pickup: z.enum(["Bridge", "Neck", "Both"]),
-      volume: z.number().min(0).max(10),
-      tone: z.number().min(0).max(10),
+      volume: level,
+      tone: level,
+      amp: amp.optional(),
       blocks: z.array(block).min(1).max(12),
     }),
   )

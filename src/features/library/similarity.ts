@@ -1,5 +1,5 @@
-import { labels, type Block, type Patch } from "../../shared/rig";
-import { bands } from "../patches/bands";
+import { defaultAmp, labels, type Block, type Patch } from "../../shared/rig";
+import { parameter } from "../patches/parameters";
 import type { Session } from "../patches/session";
 
 // Relative influence on the sound. A quiet room or echo should not rule out
@@ -67,7 +67,16 @@ export function similarity(a: Patch, b: Patch) {
     (a.pickup === b.pickup ? 0 : 0.08) +
     0.012 * Math.abs(a.tone - b.tone) +
     0.02 * Math.abs(a.volume - b.volume);
-  return Math.max(0, 1 - loss / total - orderPenalty - guitar);
+  const x = a.amp ?? defaultAmp,
+    y = b.amp ?? defaultAmp;
+  const eqDifference =
+    Math.abs(x.bass - y.bass) +
+    Math.abs(x.mid - y.mid) +
+    Math.abs(x.treble - y.treble) +
+    Math.abs(x.reverb - y.reverb);
+  const drive =
+    x.channel !== y.channel ? 0.32 : x.channel === "Clean" ? 0 : Math.abs(x.gain - y.gain) * 0.035;
+  return Math.max(0, 1 - loss / total - orderPenalty - guitar - drive - eqDifference * 0.015);
 }
 
 export function similarPatches(current: Session, saved: Session[]) {
@@ -87,21 +96,24 @@ export function differences(current: Patch, saved: Patch) {
   compare("Pickup", current.pickup, saved.pickup);
   compare("Guitar volume", current.volume, saved.volume);
   compare("Guitar tone", current.tone, saved.tone);
+  const a = current.amp ?? defaultAmp,
+    b = saved.amp ?? defaultAmp;
+  compare("Amp channel", a.channel, b.channel);
+  if (a.channel !== "Clean" || b.channel !== "Clean")
+    compare("Amp gain", a.channel === "Clean" ? "—" : a.gain, b.channel === "Clean" ? "—" : b.gain);
+  for (const key of ["bass", "mid", "treble", "reverb"] as const)
+    compare("Amp " + key, a[key], b[key]);
   const chain = (p: Patch) => p.blocks.map((b) => b.slot + " " + b.model).join(" → ");
   compare("Signal chain", chain(current), chain(saved));
   for (const block of current.blocks) {
     const other = saved.blocks.find((b) => b.slot === block.slot && b.model === block.model);
     if (!other) continue;
     labels(block).forEach((key, i) => {
-      const band = bands[block.model]?.[i];
-      const unit = band
-        ? " dB"
-        : key.endsWith("Rate")
-          ? " Hz"
-          : /^(Pre Delay|Time( [AB])?)$/.test(key)
-            ? " ms"
-            : "";
-      compare(block.model + " · " + (band || key), block.values[i] + unit, other.values[i] + unit);
+      const {
+        label,
+        scale: { unit },
+      } = parameter(block.model, key, i);
+      compare(block.model + " · " + label, block.values[i] + unit, other.values[i] + unit);
     });
   }
   return rows;

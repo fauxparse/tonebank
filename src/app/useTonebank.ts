@@ -63,21 +63,38 @@ export function useTonebankState() {
     const recording = session.patches.map((_, index) => ({ ...session, index }));
     setSaved([...recording, ...saved.filter((s) => s.id !== session.id)]);
   }
+  // A recording appears in the workspace, album, and every saved sibling tab.
+  function updateRecording(id: string, change: (entry: Session) => Session) {
+    const update = (entry: Session) => (entry.id === id ? change(entry) : entry);
+    if (saved.some((entry) => entry.id === id)) setSaved(saved.map(update));
+    batch.updateSessions(update);
+    if (session.id === id) setSession(change(session));
+  }
   function rename(target: Session, name: string) {
     if (!name.trim()) return;
-    // Sibling tabs share a recording snapshot, including when recalled from storage.
-    function update(entry: Session) {
-      if (entry.id !== target.id) return entry;
-      return {
-        ...entry,
-        patches: entry.patches.map((patch, i) =>
-          i === target.index ? { ...patch, name: name.trim() } : patch,
-        ),
-      };
-    }
-    setSaved(saved.map(update));
-    batch.updateSessions(update);
-    if (session.id === target.id) setSession(update(session));
+    updateRecording(target.id, (entry) => ({
+      ...entry,
+      patches: entry.patches.map((patch, i) =>
+        i === target.index ? { ...patch, name: name.trim() } : patch,
+      ),
+    }));
+  }
+  const original = session.originals?.[session.index];
+  function editPatch(next: Patch) {
+    const { index, patches } = session;
+    const baseline = original ?? patches[index];
+    const originals = { ...session.originals };
+    if (JSON.stringify({ ...baseline, name: next.name }) === JSON.stringify(next))
+      delete originals[index];
+    else originals[index] = baseline;
+    updateRecording(session.id, (entry) => ({
+      ...entry,
+      originals,
+      patches: entry.patches.map((p, i) => (i === index ? next : p)),
+    }));
+  }
+  function resetPatch() {
+    if (original) editPatch({ ...original, name: session.patches[session.index].name });
   }
   function toggleSave() {
     if (isSaved) confirmRemoval(session);
@@ -102,6 +119,9 @@ export function useTonebankState() {
     request,
     recall,
     isSaved,
+    editPatch,
+    original,
+    resetPatch,
     toggleSave,
     savedIndices,
     saveAll,

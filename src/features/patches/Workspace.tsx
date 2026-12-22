@@ -10,7 +10,18 @@ import { RigSettings } from "./RigSettings";
 import { Icon } from "../../ui/Icon";
 
 export function Workspace() {
-  const { batch, session, setSession, generate, savedIndices, isSaved, toggleSave } = useTonebank();
+  const {
+    batch,
+    session,
+    setSession,
+    editPatch,
+    original,
+    resetPatch,
+    generate,
+    savedIndices,
+    isSaved,
+    toggleSave,
+  } = useTonebank();
   const { patches, index, id } = session;
   const patch = patches[index];
   if (generate.isPending || generate.isError) return <Generation />;
@@ -42,7 +53,7 @@ export function Workspace() {
           {patches.map((p, i) => (
             <button
               key={i}
-              aria-label={`0${i + 1} ${p.name}${savedIndices.has(i) ? ", saved" : ""}`}
+              aria-label={`0${i + 1} ${p.name}${session.originals?.[i] ? ", edited" : ""}${savedIndices.has(i) ? ", saved" : ""}`}
               aria-pressed={index === i}
               onClick={() => setSession({ ...session, index: i })}
               className="relative flex items-center gap-2.5 group px-0.5 py-4 text-sm font-bold whitespace-nowrap text-pencil transition-colors hover:text-rust aria-pressed:text-ink"
@@ -51,6 +62,13 @@ export function Workspace() {
                 0{i + 1}
               </span>
               {p.name}
+              {session.originals?.[i] && (
+                <span
+                  aria-label="Edited"
+                  title="Edited"
+                  className="size-1.5 rounded-full bg-flame"
+                />
+              )}
               {savedIndices.has(i) && <Icon name="bookmark" size={14} className="text-rust" />}
               {index === i && (
                 <motion.span
@@ -61,6 +79,16 @@ export function Workspace() {
             </button>
           ))}
         </nav>
+        {original && (
+          <button
+            className="flex items-center gap-1.5 text-sm font-semibold text-pencil hover:text-rust"
+            title="Restore the generated settings"
+            onClick={resetPatch}
+          >
+            <Icon name="refresh" size={15} />
+            Reset tone
+          </button>
+        )}
         <button
           onClick={toggleSave}
           aria-pressed={isSaved}
@@ -72,8 +100,8 @@ export function Workspace() {
         </button>
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_284px]">
-        <SignalChain key={id} patch={patch} />
-        <RigSettings patch={patch} />
+        <SignalChain key={id} patch={patch} original={original} onChange={editPatch} />
+        <RigSettings patch={patch} onChange={editPatch} />
       </div>
       <p className="mt-6 flex items-start gap-3 text-[15px] leading-relaxed text-pencil">
         <Icon className="shrink-0 text-rust" name="music" />

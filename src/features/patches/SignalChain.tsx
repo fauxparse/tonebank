@@ -5,7 +5,15 @@ import type { Patch } from "../../shared/rig";
 import { effect } from "./effects";
 import { Controls, controlLayout } from "./Controls";
 
-export function SignalChain({ patch }: { patch: Patch }) {
+export function SignalChain({
+  patch,
+  original,
+  onChange,
+}: {
+  patch: Patch;
+  original?: Patch;
+  onChange: (next: Patch) => void;
+}) {
   const [selected, select] = useState(
     () => patch.blocks.find((b) => b.slot === "DST") ?? patch.blocks[0],
   );
@@ -55,7 +63,16 @@ export function SignalChain({ patch }: { patch: Patch }) {
                 {active + 1} / {patch.blocks.length}
               </span>
             </div>
-            <Controls block={block} />
+            <Controls
+              block={block}
+              original={original?.blocks[active] ?? block}
+              onChange={(next) =>
+                onChange({
+                  ...patch,
+                  blocks: patch.blocks.map((b, i) => (i === active ? next : b)),
+                })
+              }
+            />
           </motion.div>
         </AnimatePresence>
       </div>

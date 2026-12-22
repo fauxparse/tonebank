@@ -7,17 +7,22 @@ import example from "../src/features/patches/example.json";
 
 const patches = parse(JSON.stringify(example));
 test("keeps the selected effect when it moves within the chain", () => {
-  const view = render(<SignalChain patch={patches[0]} />);
+  const view = render(<SignalChain onChange={() => {}} patch={patches[0]} />);
   fireEvent.click(view.getByText("Guitar EQ 1"));
   const band = view.getByText("125 Hz");
-  view.rerender(<SignalChain patch={patches[1]} />);
+  view.rerender(<SignalChain onChange={() => {}} patch={patches[1]} />);
   expect(view.getByText("125 Hz")).toBe(band);
   expect(view.getByText("-3 dB")).toBeTruthy();
   view.unmount();
 });
 test("reuses knobs across matching layouts and transitions different layouts", async () => {
   function chain(model: string, values: Block["values"]) {
-    return <SignalChain patch={{ ...patches[0], blocks: [{ slot: "DST", model, values }] }} />;
+    return (
+      <SignalChain
+        onChange={() => {}}
+        patch={{ ...patches[0], blocks: [{ slot: "DST", model, values }] }}
+      />
+    );
   }
   const view = render(chain("Blues OD", [20, 30, 40]));
   const knob = view.container.querySelector("circle");

@@ -11,7 +11,7 @@ export function LevelMeter() {
       ].map((levels, i) => (
         <div
           key={i}
-          className="relative h-1.5 bg-[linear-gradient(to_right,#a5c991_65%,#fbba50_65%_85%,#ff6135_85%)] [mask-image:repeating-linear-gradient(to_right,black_0_6px,transparent_6px_8px)]"
+          className="relative h-1.5 bg-[linear-gradient(to_right,#a5c991_65%,#fbba50_65%_85%,#ff6135_85%)] mask-[repeating-linear-gradient(to_right,black_0_6px,transparent_6px_8px)]"
         >
           <motion.div
             className="absolute inset-0 bg-ink/85"
