@@ -1,6 +1,6 @@
 import { useIsPresent } from "motion/react";
 import { labels, type Block } from "../../shared/rig";
-import { NumericControl } from "./NumericControl";
+import { NumericControl, Dial, Fader } from "./NumericControl";
 import { ValueField } from "./ValueField";
 import { parameter } from "./parameters";
 export function controlLayout(block: Block) {
@@ -19,7 +19,7 @@ export function Controls({
 }: {
   block: Block;
   original: Block;
-  onChange: (block: Block) => void;
+  onChange?: (block: Block) => void;
 }) {
   const present = useIsPresent();
   return (
@@ -27,6 +27,30 @@ export function Controls({
       {labels(block).map((key, i) => {
         const value = block.values[i];
         const { label, band, scale } = parameter(block.model, key, i);
+        if (!onChange) {
+          const Visual = band ? Fader : Dial;
+          const ratio =
+            typeof value === "number" ? (value - scale.min) / (scale.max - scale.min) : 0;
+          return (
+            <div key={i} className="grid min-w-17 content-start justify-items-center gap-1">
+              {typeof value === "number" ? (
+                <Visual ratio={Math.min(1, Math.max(0, ratio))} dragging={false} />
+              ) : (
+                <span className="grid h-19 place-items-center sm:h-23">
+                  <span className="rounded bg-black/40 px-3 py-1 text-effect">{value}</span>
+                </span>
+              )}
+              <span className="text-[13px] font-semibold text-paper">{label}</span>
+              {typeof value === "number" && (
+                <span className="font-mono text-[15px] text-effect">
+                  {band && value > 0 ? "+" : ""}
+                  {value}
+                  {scale.unit}
+                </span>
+              )}
+            </div>
+          );
+        }
         const change = (next: string | number) =>
           onChange({ ...block, values: block.values.map((v, j) => (i === j ? next : v)) });
         return (

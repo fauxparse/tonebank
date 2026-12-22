@@ -14,6 +14,7 @@ test("tone edits follow a track through the album and saved tabs, and reset inde
       tracks: [{ title: "Today", artist: record.artist, result: initial }],
     }),
   );
+  history.replaceState(null, "", "/?recording=today&album=itunes-721207206");
   await import("../src/main");
   fireEvent.click(await screen.findByText("Save all 4 patches"));
   const knob = screen.getByRole("slider", { name: "Sustain" });
@@ -45,9 +46,9 @@ test("tone edits follow a track through the album and saved tabs, and reset inde
   fireEvent.click(screen.getByRole("button", { name: "Neck" }));
   fireEvent.click(screen.getByRole("button", { name: "Increase Bass" }));
   fireEvent.click(screen.getByText("Tape"));
-  fireEvent.click(screen.getByRole("switch", { name: "Trail" }));
+  fireEvent.click(await screen.findByRole("switch", { name: "Trail" }));
   fireEvent.click(screen.getByText("Guitar EQ 1"));
-  fireEvent.keyDown(screen.getByRole("slider", { name: "125 Hz" }), { key: "ArrowUp" });
+  fireEvent.keyDown(await screen.findByRole("slider", { name: "125 Hz" }), { key: "ArrowUp" });
   const stored = (key: string) => JSON.parse(localStorage.getItem(key)!);
   const patch = stored("current").patches[0];
   expect(patch).toMatchObject({ pickup: "Neck", amp: { bass: 6 } });
@@ -57,6 +58,7 @@ test("tone edits follow a track through the album and saved tabs, and reset inde
   expect(stored("album").tracks[0].result.patches[0]).toEqual(patch);
   expect(stored("saved")[1].patches[0]).toEqual(patch);
   fireEvent.click(screen.getByRole("button", { name: /02 Clean Intro/ }));
+  await screen.findByRole("button", { name: /02 Clean Intro/, pressed: true });
   fireEvent.click(screen.getByRole("button", { name: "Decrease Tone" }));
   fireEvent.click(screen.getByRole("link", { name: /Saved/ }));
   fireEvent.click(await screen.findByText("Today · Fuzz Lead"));

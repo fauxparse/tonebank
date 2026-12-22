@@ -39,8 +39,9 @@ test("individual album tracks open on demand and share the album queue", async (
   await screen.findByText("Generating");
   fireEvent.click(screen.getByText("Cherub Rock"));
   await screen.findByText("Generating patches…");
+  expect(new URLSearchParams(location.search).get("track")).toBe("1");
   fireEvent.click(screen.getByText("All tracks"));
-  fireEvent.click(screen.getByText("Hummer"));
+  fireEvent.click(await screen.findByText("Hummer"));
   await screen.findByText("Queued after the current track…");
   done(patches());
   await screen.findByRole("heading", { name: "Hummer", level: 1 });

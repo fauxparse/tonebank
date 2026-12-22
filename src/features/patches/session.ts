@@ -1,5 +1,5 @@
 import type { Song, Patch } from "../../shared/rig";
-import demo from "./example.json";
+import demo from "./example.json" with { type: "json" };
 export type Session = {
   track: Song;
   patches: Patch[];

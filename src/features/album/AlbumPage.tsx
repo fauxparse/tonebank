@@ -2,7 +2,7 @@ import { GenerationPanel } from "../patches/Generation";
 import { SignalMeter } from "../../ui/SignalMeter";
 import { AlbumModes } from "./AlbumModes";
 import { useEffect, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 import { useTonebank } from "../../app/useTonebank";
@@ -16,14 +16,19 @@ import { withSourceTrack, type TrackTitle } from "./useAlbum";
 import type { Song } from "../../shared/rig";
 
 export function AlbumPage() {
-  const { batch } = useTonebank();
+  const { batch, search } = useTonebank();
   const record = batch.album?.record;
-  if (!record) return <Link to="/">Back to patches</Link>;
+  if (!record)
+    return (
+      <Link to="/" search={{ ...search, track: undefined }}>
+        Back to patches
+      </Link>
+    );
   return <Album key={JSON.stringify(record)} record={record} />;
 }
 
 function Album({ record }: { record: Song }) {
-  const { batch, recall, config, saved, saveAlbum } = useTonebank();
+  const { batch, recall, config, saved, saveAlbum, search } = useTonebank();
   const { album, running, active, pauseRequested } = batch;
   const hasTracks = !!album?.tracks.length;
   const [restarting, setRestarting] = useState(false);
@@ -46,13 +51,18 @@ function Album({ record }: { record: Song }) {
       .filter(Boolean)
       .map((title) => ({ title, artist: record.artist }));
   const tracks = hasTracks ? album.tracks : withSourceTrack(list, album?.source);
-  const [selected, setSelected] = useState<number>();
+  const navigate = useNavigate();
+  const selected = search.track === undefined ? undefined : search.track - 1;
+  const setSelected = (index?: number) =>
+    void navigate({
+      to: "/album",
+      search: { ...search, track: index === undefined ? undefined : index + 1 },
+    });
   const target = selected === undefined ? undefined : tracks[selected];
   const result = target?.result;
   useEffect(() => {
     if (result) {
-      setSelected(undefined);
-      recall(result);
+      recall(result, true);
     }
   }, [result, recall]);
   function openTrack(i: number) {
@@ -98,7 +108,11 @@ function Album({ record }: { record: Song }) {
   return (
     <>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <Link to="/" className=" inline-flex items-center gap-2 text-sm font-bold text-rust">
+        <Link
+          to="/"
+          search={{ ...search, track: undefined }}
+          className=" inline-flex items-center gap-2 text-sm font-bold text-rust"
+        >
           <Icon name="back" size={16} />
           Back to patches
         </Link>

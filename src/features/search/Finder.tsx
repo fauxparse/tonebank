@@ -5,7 +5,13 @@ import type { Song } from "../../shared/rig";
 import { Icon } from "../../ui/Icon";
 import { Cover } from "../../ui/Cover";
 import { ManualEntry } from "./ManualEntry";
-export function Finder({ choose }: { choose: (song: Song) => void }) {
+export function Finder({
+  choose,
+  standalone = false,
+}: {
+  choose: (song: Song) => void;
+  standalone?: boolean;
+}) {
   const [q, set] = useState(""),
     [term, debounce] = useState(""),
     [open, show] = useState(false),
@@ -48,14 +54,22 @@ export function Finder({ choose }: { choose: (song: Song) => void }) {
   }
   return (
     <div
-      className="relative flex min-w-0 flex-1 items-center gap-3 rounded-md border border-line bg-black/20 px-3 sm:px-4 h-11 text-muted focus-within:border-flame focus-within:bg-black/30 focus-within:text-flame transition-colors"
+      className={
+        "relative flex min-w-0 flex-1 items-center gap-3 focus-within:text-flame transition-colors " +
+        (standalone
+          ? "hardware h-15 px-5 text-muted sm:h-17 sm:px-6"
+          : "rounded-md border border-line bg-black/20 px-3 sm:px-4 h-11 text-muted focus-within:border-flame focus-within:bg-black/30")
+      }
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) show(false);
       }}
     >
       <Icon name="search" />
       <input
-        className="min-w-0 flex-1 text-sm sm:text-[15px] text-white placeholder:text-muted outline-none"
+        className={
+          "min-w-0 flex-1 text-white placeholder:text-muted outline-none " +
+          (standalone ? "text-base sm:text-lg" : "text-sm sm:text-[15px]")
+        }
         ref={input}
         aria-label="Find music"
         placeholder="Search by artist, song or album"
@@ -89,7 +103,12 @@ export function Finder({ choose }: { choose: (song: Song) => void }) {
         <kbd className="hidden sm:block text-xs rounded border border-white/10 px-2 py-0.5">/</kbd>
       )}
       {open && q.trim() && (
-        <div className="absolute top-full left-0 mt-2 z-30 text-muted max-h-[55dvh] w-[92vw] md:w-full overflow-auto rounded-md border border-line bg-[#2c2b26] shadow-2xl p-1.5 [&_p]:p-3">
+        <div
+          className={
+            "absolute top-full left-0 mt-2 z-30 text-muted overflow-auto rounded-md border border-line bg-[#2c2b26] shadow-2xl p-1.5 [&_p]:p-3 " +
+            (standalone ? "w-full max-h-[48dvh]" : "max-h-[55dvh] w-[92vw] md:w-full")
+          }
+        >
           {!items.length && (
             <p>
               {q.trim().length < 2

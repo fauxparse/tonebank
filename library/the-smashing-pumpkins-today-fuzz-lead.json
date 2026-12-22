@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "track": {
+    "collectionId": 721207206,
+    "title": "Today",
+    "artist": "The Smashing Pumpkins",
+    "album": "Siamese Dream",
+    "kind": "Song",
+    "art": "/cover.jpg",
+    "year": "1993"
+  },
+  "patch": {
+    "name": "Fuzz Lead",
+    "note": "Play the upper-register overdubs with slow vibrato and let sustained notes bloom over the rhythm.",
+    "pickup": "Bridge",
+    "volume": 10,
+    "tone": 8,
+    "blocks": [
+      {
+        "slot": "NR",
+        "model": "Gate 2",
+        "values": [21, 5, 75]
+      },
+      {
+        "slot": "DST",
+        "model": "Lazaro",
+        "values": [91, 49, 40]
+      },
+      {
+        "slot": "EQ",
+        "model": "Guitar EQ 1",
+        "values": [-4, 0, 4, 3, -2, 49]
+      },
+      {
+        "slot": "DLY",
+        "model": "Tape",
+        "values": [13, 19, 340, "Off", "On"]
+      },
+      {
+        "slot": "RVB",
+        "model": "Plate",
+        "values": [12, 32, 55, "On"]
+      }
+    ]
+  }
+}

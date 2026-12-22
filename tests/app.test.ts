@@ -16,9 +16,10 @@ test("checks model, slot, rate and control count", () => {
 test("inspect an effect, save a patch, generate an album and recall the saved patch", async () => {
   document.body.innerHTML = '<div id="root"></div>';
   window.scrollTo = vi.fn();
+  history.replaceState(null, "", "/?recording=today");
   await import("../src/main");
   fireEvent.click(await screen.findByText("Guitar EQ 1"));
-  expect(screen.getByText("125 Hz")).toBeTruthy();
+  expect(await screen.findByText("125 Hz")).toBeTruthy();
   fireEvent.click(screen.getByText("Save this patch"));
   expect(JSON.parse(localStorage.getItem("saved")!)).toHaveLength(1);
   fireEvent.click(screen.getByText("Save all 4 patches"));
@@ -66,7 +67,7 @@ test("inspect an effect, save a patch, generate an album and recall the saved pa
   await screen.findByRole("heading", { name: "Today" });
   expect(screen.getByRole("button", { name: /01 Big lead/ })).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: /01 Big lead/ }));
-  fireEvent.click(screen.getByText(/% match/));
+  fireEvent.click(await screen.findByText(/% match/));
   expect(screen.getByText("Lazaro · Sustain")).toBeTruthy();
   expect(JSON.parse(localStorage.getItem("current")!).patches[0].name).toBe("Big lead");
   expect(await screen.findByRole("heading", { name: "Today" })).toBeTruthy();

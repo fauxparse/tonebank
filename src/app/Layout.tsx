@@ -1,4 +1,4 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { TonebankContext, useTonebankState } from "./useTonebank";
 import { Finder } from "../features/search/Finder";
 import { SettingsPopover } from "../features/settings/SettingsPopover";
@@ -8,18 +8,22 @@ import { Button } from "../ui/Button";
 const wrap = "mx-auto w-[92%] max-w-[1110px]";
 export function Layout() {
   const state = useTonebankState();
-  const { config, configure, choose, saved, removing, remove, confirmRemoval } = state;
+  const { search, config, configure, choose, saved, removing, remove, confirmRemoval } = state;
+  const home =
+    useRouterState({ select: (state) => state.location.pathname === "/" }) && !search.recording;
   return (
     <TonebankContext.Provider value={state}>
       <header className="bg-ink bg-grain text-paper shadow-sm">
         <div
           className={
             wrap +
-            " grid grid-cols-[1fr_auto] items-center gap-y-4 py-4 md:grid-cols-[auto_1fr_auto] md:gap-10 md:py-5 lg:gap-16"
+            " grid items-center gap-y-4 py-4 md:grid-cols-[auto_1fr_auto] md:gap-10 md:py-5 lg:gap-16 " +
+            (home ? "grid-cols-[1fr_auto_auto]" : "grid-cols-[1fr_auto]")
           }
         >
           <Link
             to="/"
+            search={{}}
             className="group flex w-fit items-center gap-2.5 font-brand text-[24px] tracking-[-.075em]"
           >
             <img
@@ -27,11 +31,15 @@ export function Layout() {
               className="size-9 motion-safe:transition-transform motion-safe:group-hover:scale-105"
               alt=""
             />
-            Tonebank
+            <span className={home ? "max-[400px]:sr-only" : undefined}>Tonebank</span>
           </Link>
           <Link
             to="/saved"
-            className="col-start-2 row-start-1 md:col-start-3 ml-auto flex items-center gap-2 text-sm font-bold transition-colors hover:text-flame [&.active]:text-flame"
+            search={search}
+            className={
+              (home ? "col-start-3" : "col-start-2 md:col-start-3") +
+              " row-start-1 ml-auto flex items-center gap-2 text-sm font-bold transition-colors hover:text-flame [&.active]:text-flame"
+            }
           >
             <Icon name="bookmark" size={19} />
             Saved{" "}
@@ -39,8 +47,14 @@ export function Layout() {
               {saved.length}
             </span>
           </Link>
-          <div className="col-span-2 flex gap-2 md:col-span-1 md:col-start-2 md:row-start-1">
-            <Finder choose={choose} />
+          <div
+            className={
+              home
+                ? "col-start-2 row-start-1 flex h-11 justify-end px-2 md:px-0"
+                : "col-span-2 flex gap-2 md:col-span-1 md:col-start-2 md:row-start-1"
+            }
+          >
+            {!home && <Finder choose={choose} />}
             <SettingsPopover config={config} save={configure} />
           </div>
         </div>

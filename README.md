@@ -4,6 +4,26 @@ Use Node 26 and pnpm 12. Run `pnpm install` and `pnpm dev`, then open http://loc
 
 Search Apple’s iTunes catalog by artist, title or album, or enter a recording manually. Choosing a recording sends its metadata and the rig information to the selected AI. No recording is uploaded or analyzed. Use the circular arrow to generate again. Save individual patches before replacing a result. Saved patches, the current result and preferences live in this browser’s local storage for this exact origin. Clearing site data removes them.
 
+## Navigation
+
+Open `/` or select the Tonebank logo for a fresh search. TanStack Router tracks the recording, patch number, selected pedal, album and pending track in the URL. Back and Forward restore those selections. Opening a link never starts an AI request. The URL references browser data, so save patches you want to keep. Earlier unsaved recordings and albums are cached for the life of the tab.
+
+## Public library
+
+[Open the read-only library](https://fauxpar.se/tonebank/). Visitors can select a tone and inspect the pedals, guitar and amp settings. The initial example uses the built-in Today demo.
+
+1. In the local app, open **Saved** and use the download button beside a patch.
+2. Save the exported JSON file in `library/`. Check its contents before committing. Each file includes one patch, its notes and the recording details. The filename supplies the public link ID, so keep it stable when updating a tone.
+3. Commit the file and push to `main`. GitHub Actions validates the files, builds the viewer and deploys only `dist-viewer/`. Remove a file and push again to take it off the site. Git history stays public.
+
+Run `pnpm build:viewer` to check the build locally. The standalone Vite configuration uses a separate entry point with environment file loading disabled. Keep credentials in ignored `.env.local` files. Never put credentials in library files or client-side `VITE_*` variables.
+
+## Sharing
+
+Select **Share** to copy a snapshot of the current patch or all patches for a recording. Links open in the Pages viewer by default. Sharing a link does not add a file to the public library. Anyone with the link can read the included notes and settings.
+
+Version 1 links use `#share=v1.` followed by base64url-encoded DEFLATE data. Copy the entire fragment. To use a different viewer, set `VITE_SHARE_URL` in the local app's `.env.local` and restart Vite. To open a shared tone for editing locally, append the fragment to your local Tonebank URL.
+
 ## Albums
 
 Choose an album in search or click a song’s album name. Check the track list and select **Generate all** for one AI request per song, or **Generate album overview** for a single set of representative tones. You can paste titles one per line for a manually entered album.

@@ -13,6 +13,7 @@ test("a standalone song carries its edited patches into the album and skips gene
     .mockResolvedValueOnce(Response.json(songs))
     .mockResolvedValueOnce(Response.json([initial.patches[1]]));
   vi.stubGlobal("fetch", fetcher);
+  history.replaceState(null, "", "/?recording=today");
   await import("../src/main");
   fireEvent.click(await screen.findByRole("button", { name: "Neck" }));
   fireEvent.click(screen.getByTitle("Open album"));

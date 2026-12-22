@@ -104,13 +104,13 @@ export function RigSettings({
   onChange,
 }: {
   patch: Patch;
-  onChange: (next: Patch) => void;
+  onChange?: (next: Patch) => void;
 }) {
   const amp = patch.amp ?? defaultAmp;
   function updateAmp(change: Partial<Amp>) {
     const next = { ...amp, ...change };
     if (next.channel === "Clean") next.gain = defaultAmp.gain;
-    onChange({
+    onChange?.({
       ...patch,
       amp: JSON.stringify(next) === JSON.stringify(defaultAmp) ? undefined : next,
     });
@@ -134,22 +134,32 @@ export function RigSettings({
             <Pickups pickup={patch.pickup} />
           </h3>
           <dl>
-            <Choices
-              label="Pickup"
-              value={patch.pickup}
-              options={["Neck", "Both", "Bridge"]}
-              change={(pickup) => onChange({ ...patch, pickup })}
-            />
-            <Level
-              label="Volume"
-              value={patch.volume}
-              change={(volume) => onChange({ ...patch, volume })}
-            />
-            <Level
-              label="Tone"
-              value={patch.tone}
-              change={(tone) => onChange({ ...patch, tone })}
-            />
+            {!onChange ? (
+              <>
+                <Row label="Pickup">{patch.pickup}</Row>
+                <Row label="Volume">{patch.volume}</Row>
+                <Row label="Tone">{patch.tone}</Row>
+              </>
+            ) : (
+              <>
+                <Choices
+                  label="Pickup"
+                  value={patch.pickup}
+                  options={["Neck", "Both", "Bridge"]}
+                  change={(pickup) => onChange({ ...patch, pickup })}
+                />
+                <Level
+                  label="Volume"
+                  value={patch.volume}
+                  change={(volume) => onChange({ ...patch, volume })}
+                />
+                <Level
+                  label="Tone"
+                  value={patch.tone}
+                  change={(tone) => onChange({ ...patch, tone })}
+                />
+              </>
+            )}
           </dl>
         </section>
         <section className="border-t border-ink/25 pt-5 sm:border-0 sm:pt-0 lg:border-t lg:pt-5">
@@ -159,23 +169,36 @@ export function RigSettings({
           </h3>
           <dl>
             <Row label="Input">Front</Row>
-            <Choices
-              label="Channel"
-              value={amp.channel}
-              options={["Clean", "Drive 1", "Drive 2"]}
-              change={(channel) => updateAmp({ channel })}
-            />
-            {amp.channel !== "Clean" && (
-              <Level label="Gain" value={amp.gain} change={(gain) => updateAmp({ gain })} />
+            {!onChange ? (
+              <>
+                <Row label="Channel">{amp.channel}</Row>
+                {amp.channel !== "Clean" && <Row label="Gain">{amp.gain}</Row>}
+                <Row label="Bass">{amp.bass}</Row>
+                <Row label="Mid">{amp.mid}</Row>
+                <Row label="Treble">{amp.treble}</Row>
+                <Row label="Reverb">{amp.reverb}</Row>
+              </>
+            ) : (
+              <>
+                <Choices
+                  label="Channel"
+                  value={amp.channel}
+                  options={["Clean", "Drive 1", "Drive 2"]}
+                  change={(channel) => updateAmp({ channel })}
+                />
+                {amp.channel !== "Clean" && (
+                  <Level label="Gain" value={amp.gain} change={(gain) => updateAmp({ gain })} />
+                )}
+                {(["bass", "mid", "treble", "reverb"] as const).map((key) => (
+                  <Level
+                    key={key}
+                    label={key[0].toUpperCase() + key.slice(1)}
+                    value={amp[key]}
+                    change={(n) => updateAmp({ [key]: n })}
+                  />
+                ))}
+              </>
             )}
-            {(["bass", "mid", "treble", "reverb"] as const).map((key) => (
-              <Level
-                key={key}
-                label={key[0].toUpperCase() + key.slice(1)}
-                value={amp[key]}
-                change={(n) => updateAmp({ [key]: n })}
-              />
-            ))}
           </dl>
         </section>
       </div>

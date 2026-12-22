@@ -15,7 +15,7 @@ export function Cover({ song, large = false }: { song: Song; large?: boolean }) 
         <img
           className="absolute inset-0 size-full object-cover"
           alt=""
-          src={song.art}
+          src={song.art === "/cover.jpg" ? import.meta.env.BASE_URL + "cover.jpg" : song.art}
           onError={(e) => (e.currentTarget.style.display = "none")}
           key={song.art}
         />

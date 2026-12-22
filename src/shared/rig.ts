@@ -56,7 +56,11 @@ export const patches = z
   .max(5);
 export type Patch = z.infer<typeof patches>[number];
 export function parse(raw: string) {
-  const result = patches.parse(JSON.parse(raw.slice(raw.indexOf("["), raw.lastIndexOf("]") + 1)));
+  return validatePatches(JSON.parse(raw.slice(raw.indexOf("["), raw.lastIndexOf("]") + 1)));
+}
+
+export function validatePatches(data: unknown) {
+  const result = patches.parse(data);
   for (const patch of result) {
     const used = new Set();
     for (const b of patch.blocks) {

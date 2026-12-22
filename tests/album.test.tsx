@@ -2,7 +2,8 @@
 import { expect, test, vi } from "vitest";
 import { screen, fireEvent, waitFor, renderHook, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useAlbum } from "../src/features/album/useAlbum";
+import { albumId } from "../src/app/navigation";
+import { useAlbum, prepareAlbum } from "../src/features/album/useAlbum";
 import { initial } from "../src/features/patches/session";
 import example from "../src/features/patches/example.json";
 test("album preview, pause, resume, retry, recall and save a whole album", async () => {
@@ -80,7 +81,7 @@ test("restores a paused manual album and only requests the unfinished tracks", a
   const record = {
     ...initial.track,
     title: "Siamese Dream",
-    kind: "Album",
+    kind: "Album" as const,
     collectionId: undefined,
   };
   const tracks = [
@@ -91,7 +92,7 @@ test("restores a paused manual album and only requests the unfinished tracks", a
   const fetcher = vi.fn().mockResolvedValueOnce(Response.json([example[0]]));
   vi.stubGlobal("fetch", fetcher);
   const client = new QueryClient();
-  const view = renderHook(() => useAlbum(), {
+  const view = renderHook(() => useAlbum(albumId(record)), {
     wrapper: ({ children }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     ),
@@ -119,12 +120,15 @@ test("switching albums drops the old queue and ignores a late result", async () 
   );
   vi.stubGlobal("fetch", fetcher);
   const client = new QueryClient();
-  const view = renderHook(() => useAlbum(), {
+  sessionStorage.clear();
+  const firstId = prepareAlbum(first);
+  const nextId = prepareAlbum(next);
+  const view = renderHook((id: string) => useAlbum(id), {
+    initialProps: firstId,
     wrapper: ({ children }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
     ),
   });
-  act(() => view.result.current.select(first));
   act(() =>
     view.result.current.start(
       { provider: "GLM", model: "", effort: "enabled" },
@@ -132,12 +136,15 @@ test("switching albums drops the old queue and ignores a late result", async () 
     ),
   );
   await waitFor(() => expect(view.result.current.active).toBe(0));
-  act(() => view.result.current.select(next));
+  view.rerender(nextId);
   expect(view.result.current.running).toBe(false);
   expect(view.result.current.active).toBe(-1);
   finish(Response.json([example[1]]));
   await waitFor(() => expect(client.isMutating()).toBe(0));
   expect(view.result.current.album).toMatchObject({ record: next, tracks: [] });
+  view.rerender(firstId);
+  expect(view.result.current.album?.tracks.map((t) => t.title)).toEqual(["Today", "Mayonaise"]);
+  expect(view.result.current.running).toBe(false);
   expect(fetcher).toHaveBeenCalledTimes(1);
   view.unmount();
 });

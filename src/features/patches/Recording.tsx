@@ -1,16 +1,12 @@
+import { ShareButton } from "../share/ShareButton";
 import { useTonebank } from "../../app/useTonebank";
 import { Button } from "../../ui/Button";
 import { RecordSleeve } from "./RecordSleeve";
 
 import { Icon } from "../../ui/Icon";
 export function Recording() {
-  const {
-    session: { track, patches },
-    request,
-    choose,
-    savedIndices,
-    saveAll,
-  } = useTonebank();
+  const { session, request, choose, savedIndices, saveAll } = useTonebank();
+  const { track, patches } = session;
   const allSaved = savedIndices.size === patches.length;
   return (
     <section className="flex flex-wrap items-center gap-5 sm:gap-7">
@@ -55,6 +51,7 @@ export function Recording() {
             size={18}
           />
         </Button>
+        <ShareButton session={session} />
         {patches.length > 1 && (
           <Button
             className="min-w-36 flex-1 disabled:cursor-default disabled:opacity-70"

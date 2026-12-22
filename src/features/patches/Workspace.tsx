@@ -1,3 +1,4 @@
+import { Finder } from "../search/Finder";
 import { Link } from "@tanstack/react-router";
 import { SimilarPatches } from "../library/SimilarPatches";
 import { Generation } from "./Generation";
@@ -12,19 +13,54 @@ import { Icon } from "../../ui/Icon";
 export function Workspace() {
   const {
     batch,
+    shared,
+    choose,
     session,
-    setSession,
+    selectPatch,
+    selectEffect,
+    search,
+    missing,
+    returnToCurrent,
     editPatch,
     original,
     resetPatch,
-    generate,
+    generating,
     savedIndices,
     isSaved,
     toggleSave,
   } = useTonebank();
   const { patches, index, id } = session;
   const patch = patches[index];
-  if (generate.isPending || generate.isError) return <Generation />;
+  if (shared.active && !shared.data)
+    return shared.error ? (
+      <section role="alert" className="mx-auto mt-24 max-w-md text-center">
+        <p>This share link is incomplete or unsupported.</p>
+        <Link to="/" search={{}} className="mt-3 inline-block text-rust underline">
+          Back to Tonebank
+        </Link>
+      </section>
+    ) : (
+      <p role="status" className="mt-24 text-center text-pencil">
+        Opening patches…
+      </p>
+    );
+  if (!search.recording)
+    return (
+      <section className="mx-auto mt-[clamp(3rem,20dvh,14rem)] max-w-xl">
+        <h1 className="sr-only">Find music</h1>
+        <Finder choose={choose} standalone />
+      </section>
+    );
+  if (generating) return <Generation />;
+  if (missing)
+    return (
+      <section>
+        <p>This recording is unavailable in this browser.</p>
+        <button className="mt-3 text-rust underline" onClick={returnToCurrent}>
+          Back to patches
+        </button>
+      </section>
+    );
   return (
     <>
       {session.track.kind === "Album" ? (
@@ -36,6 +72,7 @@ export function Workspace() {
         batch.album.tracks.length > 0 && (
           <Link
             to="/album"
+            search={{ ...search, track: undefined }}
             onClick={() => batch.cacheSession(session)}
             className="mb-4 flex w-fit items-center gap-2 text-sm font-bold text-rust hover:underline"
           >
@@ -56,7 +93,7 @@ export function Workspace() {
               key={i}
               aria-label={`0${i + 1} ${p.name}${session.originals?.[i] ? ", edited" : ""}${savedIndices.has(i) ? ", saved" : ""}`}
               aria-pressed={index === i}
-              onClick={() => setSession({ ...session, index: i })}
+              onClick={() => selectPatch(i)}
               className="relative flex items-center gap-2.5 group px-0.5 py-4 text-sm font-bold whitespace-nowrap text-pencil transition-colors hover:text-rust aria-pressed:text-ink"
             >
               <span className="rounded-xs px-1.5 py-0.5 font-mono text-xs transition-colors bg-ink/8 group-aria-pressed:bg-flame group-aria-pressed:text-ink">
@@ -101,7 +138,14 @@ export function Workspace() {
         </button>
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_284px]">
-        <SignalChain key={id} patch={patch} original={original} onChange={editPatch} />
+        <SignalChain
+          selectedSlot={search.effect}
+          onSelect={selectEffect}
+          key={id}
+          patch={patch}
+          original={original}
+          onChange={editPatch}
+        />
         <RigSettings patch={patch} onChange={editPatch} />
       </div>
       <p className="mt-6 flex items-start gap-3 text-[15px] leading-relaxed text-pencil">

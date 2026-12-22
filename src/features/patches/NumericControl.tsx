@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 const dialArc = 280;
 const sweep = { duration: 0.36, ease: "easeInOut" } as const;
 
-function Dial({ ratio, dragging }: { ratio: number; dragging: boolean }) {
+export function Dial({ ratio, dragging }: { ratio: number; dragging: boolean }) {
   const angle = dialArc * ratio;
   return (
     <div className="relative grid size-19 place-items-center sm:size-23" aria-hidden>
@@ -56,7 +56,7 @@ function Dial({ ratio, dragging }: { ratio: number; dragging: boolean }) {
     </div>
   );
 }
-function Fader({ ratio, dragging }: { ratio: number; dragging: boolean }) {
+export function Fader({ ratio, dragging }: { ratio: number; dragging: boolean }) {
   return (
     <div aria-hidden className="relative my-1 h-17 w-1.5 rounded bg-black/60 sm:h-21">
       <div className="absolute inset-x-0 top-1/2 -mx-3 h-px bg-white/20" />

@@ -4,15 +4,19 @@ import type { Song } from "../../shared/rig";
 import { sameAlbum } from "./useAlbum";
 
 export function AlbumModes({ record, mode }: { record: Song; mode: "tracks" | "overview" }) {
-  const { batch, generate, request, recall, choose } = useTonebank();
+  const { batch, generate, request, recall, choose, search } = useTonebank();
   const navigate = useNavigate();
   const pending =
     generate.isPending &&
-    generate.variables.kind === "Album" &&
-    sameAlbum(generate.variables, record);
+    generate.variables.track.kind === "Album" &&
+    sameAlbum(generate.variables.track, record);
   const overview = batch.album?.overview;
   function openOverview() {
-    if (pending) void navigate({ to: "/" });
+    if (pending)
+      void navigate({
+        to: "/",
+        search: { recording: generate.variables?.id, patch: 1, album: search.album },
+      });
     else if (overview) recall(overview);
     else request(record);
   }

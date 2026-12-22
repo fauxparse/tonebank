@@ -8,15 +8,15 @@ import { SignalMeter } from "../../ui/SignalMeter";
 import { Turntable } from "../../ui/Turntable";
 
 export function Generation() {
-  const { generate, request } = useTonebank();
-  const song = generate.variables;
+  const { generate, request, returnToCurrent } = useTonebank();
+  const song = generate.variables?.track;
   if (!song) return null;
   return (
     <GenerationPanel
       song={song}
       error={generate.error?.message}
       retry={() => request(song)}
-      dismiss={() => generate.reset()}
+      dismiss={returnToCurrent}
     />
   );
 }

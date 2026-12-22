@@ -1,5 +1,8 @@
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
+  Download01Icon,
+  Share08Icon,
+  Copy01Icon,
   Bookmark02Icon,
   Settings02Icon,
   Search01Icon,
@@ -17,6 +20,9 @@ import {
   MusicNote01Icon,
 } from "@hugeicons/core-free-icons";
 const icons = {
+  download: Download01Icon,
+  share: Share08Icon,
+  copy: Copy01Icon,
   bookmark: Bookmark02Icon,
   settings: Settings02Icon,
   search: Search01Icon,

@@ -1,5 +1,5 @@
 import { Pedal } from "./Pedal";
-import { useState, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Patch } from "../../shared/rig";
 import { effect } from "./effects";
@@ -7,23 +7,21 @@ import { Controls, controlLayout } from "./Controls";
 
 export function SignalChain({
   patch,
+  selectedSlot,
+  onSelect,
   original,
   onChange,
 }: {
   patch: Patch;
+  selectedSlot?: string;
+  onSelect: (slot: string) => void;
   original?: Patch;
-  onChange: (next: Patch) => void;
+  onChange?: (next: Patch) => void;
 }) {
-  const [selected, select] = useState(
-    () => patch.blocks.find((b) => b.slot === "DST") ?? patch.blocks[0],
-  );
   const block =
-    patch.blocks.find((b) => b.slot === selected.slot && b.model === selected.model) ??
-    patch.blocks.find((b) => b.model === selected.model) ??
-    patch.blocks.find((b) => b.slot === selected.slot) ??
+    patch.blocks.find((b) => b.slot === selectedSlot) ??
     patch.blocks.find((b) => b.slot === "DST") ??
     patch.blocks[0];
-  if (selected !== block) select(block);
   const active = patch.blocks.indexOf(block);
   const current = effect(block.slot);
   return (
@@ -40,7 +38,7 @@ export function SignalChain({
       </div>
       <div className="mt-3 mb-2 flex snap-x items-stretch gap-4 overflow-x-auto px-2 pt-3 pb-4 sm:gap-6">
         {patch.blocks.map((b) => (
-          <Pedal key={b.slot} block={b} selected={block === b} onSelect={() => select(b)} />
+          <Pedal key={b.slot} block={b} selected={block === b} onSelect={() => onSelect(b.slot)} />
         ))}
       </div>
       <div className="grid">
@@ -66,11 +64,13 @@ export function SignalChain({
             <Controls
               block={block}
               original={original?.blocks[active] ?? block}
-              onChange={(next) =>
-                onChange({
-                  ...patch,
-                  blocks: patch.blocks.map((b, i) => (i === active ? next : b)),
-                })
+              onChange={
+                onChange &&
+                ((next) =>
+                  onChange({
+                    ...patch,
+                    blocks: patch.blocks.map((b, i) => (i === active ? next : b)),
+                  }))
               }
             />
           </motion.div>

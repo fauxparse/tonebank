@@ -1,3 +1,4 @@
+import { downloadPatch } from "./publication";
 import { useState } from "react";
 import type { Session } from "../patches/session";
 import { Modal } from "../../ui/Modal";
@@ -8,11 +9,15 @@ import { Button } from "../../ui/Button";
 import { Icon } from "../../ui/Icon";
 import { Cover } from "../../ui/Cover";
 export function Library() {
-  const { saved, recall, confirmRemoval, rename } = useTonebank();
+  const { search, saved, recall, confirmRemoval, rename } = useTonebank();
   const [editing, edit] = useState<Session>();
   return (
     <>
-      <Link to="/" className="inline-flex items-center gap-2 text-sm text-pencil hover:text-rust">
+      <Link
+        to="/"
+        search={{ ...search, track: undefined }}
+        className="inline-flex items-center gap-2 text-sm text-pencil hover:text-rust"
+      >
         <Icon name="back" size={17} />
         Back
       </Link>
@@ -36,6 +41,14 @@ export function Library() {
                 <small className="block truncate text-muted">{s.track.artist}</small>
               </span>
             </button>
+            <Button
+              variant="ghost"
+              title="Export JSON for GitHub Pages"
+              aria-label={"Export " + s.patches[s.index].name}
+              onClick={() => downloadPatch(s)}
+            >
+              <Icon name="download" />
+            </Button>
             <Button
               variant="ghost"
               title="Rename patch"
