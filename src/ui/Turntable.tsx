@@ -52,7 +52,10 @@ export function Turntable({
         </div>
         <div className="absolute inset-[48%] rounded-full bg-paper ring-2 ring-ink" />
       </div>
-      <svg className="absolute inset-0 drop-shadow-[2px_3px_2px_#000a]" viewBox="0 0 200 200">
+      <svg
+        className="absolute inset-0 overflow-visible drop-shadow-[2px_3px_2px_#000a]"
+        viewBox="0 0 200 200"
+      >
         <circle cx="181" cy="26" r="16" fill="#151512" stroke="#66665b" strokeWidth="3" />
         <g ref={arm}>
           <path d="M181 10V114L169 136" stroke="#171712" strokeWidth="10" fill="none" />
