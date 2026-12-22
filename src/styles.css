@@ -1,0 +1,31 @@
+@import "tailwindcss";
+@theme {
+  --font-sans: "Inter Variable", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+  --color-mint: #7ceac1;
+  --color-muted: #a4a6b2;
+  --color-panel: #191b20;
+  --color-line: #303238;
+}
+@theme inline {
+  --color-effect: var(--accent);
+}
+@layer base {
+  :root {
+    color-scheme: dark;
+    background: #101114;
+    color: #f4f5f8;
+  }
+  button,
+  select {
+    cursor: pointer;
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--color-mint);
+    outline-offset: 2px;
+  }
+  h2 {
+    @apply text-lg font-semibold tracking-tight;
+  }
+}

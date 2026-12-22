@@ -1,0 +1,25 @@
+import { createRoot } from "react-dom/client";
+import { createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
+import { Layout } from "./app/Layout";
+import { Library } from "./features/library/Library";
+import { Workspace } from "./features/patches/Workspace";
+import "@fontsource-variable/inter";
+import "@fontsource/ibm-plex-mono/500.css";
+import "./styles.css";
+const root = createRootRoute({ component: Layout });
+const router = createRouter({
+  routeTree: root.addChildren([
+    createRoute({ getParentRoute: () => root, path: "/", component: Workspace }),
+    createRoute({ getParentRoute: () => root, path: "/saved", component: Library }),
+  ]),
+});
+const client = new QueryClient();
+createRoot(document.getElementById("root")!).render(
+  <MotionConfig reducedMotion="user">
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </MotionConfig>,
+);

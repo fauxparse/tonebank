@@ -7,13 +7,13 @@ Search Apple’s iTunes catalog by artist, title or album, or enter a recording 
 ## Providers
 
 - Codex and Claude use the locally installed, signed-in CLI on PATH. Leave model blank for the CLI default or enter an available model ID. Choose low, medium or high effort where supported.
-- GLM uses Z.AI chat completions. Add `ZAI_API_KEY=...` to .env.local and restart the server. The default endpoint is https://api.z.ai/api/paas/v4. Set ZAI_BASE_URL to a compatible API base if needed. Check your plan’s API access and billing. GLM exposes thinking on or off.
+- GLM is the default and uses Z.AI chat completions. Add `ZAI_API_KEY=...` to .env.local and restart the server. The default endpoint is https://api.z.ai/api/paas/v4. Set ZAI_BASE_URL to a compatible API base if needed. Check your plan’s API access and billing. GLM exposes thinking on or off.
 
 ## Rig
 
 [LP5 → GP-150 → Laney LV300](https://matt-guitar-rig.fauxparse.chatgpt.site). Use the clean front input, set amp EQ to noon and turn amp reverb off. Start at low volume and level-match by ear. Bypass unlisted blocks. Use free time (Sync off) for Hz and ms settings.
 
-The local catalog in bank.json is based on [Valeton’s firmware 1.1.1 effect list](https://www.valeton.net/download/320/effect-list/24264/gp-150_effect-list_en_firmware-v1-1-1-pdf.pdf). Values follow the listed parameter order, with chorus controls adjusted for this rig. Model names and control counts are checked. Ranges, switch options and firmware differences still need confirmation on the pedal. These are manual setup guides, not hardware preset files.
+The local catalog in `src/shared/bank.json` is based on [Valeton’s firmware 1.1.1 effect list](https://www.valeton.net/download/320/effect-list/24264/gp-150_effect-list_en_firmware-v1-1-1-pdf.pdf). Values follow the listed parameter order, with chorus controls adjusted for this rig. Model names and control counts are checked. Ranges, switch options and firmware differences still need confirmation on the pedal. These are manual setup guides, not hardware preset files.
 
 The initial Today patches came from Codex. Artwork comes from the iTunes catalog. Button.tsx and Slot.tsx adapt the Animate UI registry primitives under Animate-UI-LICENSE.md.
 
