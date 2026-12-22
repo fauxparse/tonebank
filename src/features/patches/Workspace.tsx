@@ -54,7 +54,7 @@ export function Workspace() {
         ))}
       </nav>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_284px]">
-        <SignalChain key={id + index} patch={patch} />
+        <SignalChain key={id} patch={patch} />
         <RigSettings patch={patch} />
       </div>
       <p className="mt-5 flex items-start gap-3 text-sm leading-relaxed text-muted">

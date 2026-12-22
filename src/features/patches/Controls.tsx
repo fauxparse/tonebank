@@ -2,6 +2,14 @@ import { motion } from "motion/react";
 import { labels, type Block } from "../../shared/rig";
 import { bands } from "./bands";
 
+const sweep = { duration: 0.36, ease: "easeInOut" } as const;
+
+export function controlLayout(block: Block) {
+  return JSON.stringify(
+    labels(block).map((label, i) => [bands[block.model]?.[i] ?? label, typeof block.values[i]]),
+  );
+}
+
 function Dial({ ratio }: { ratio: number }) {
   const angle = 280 * ratio;
   return (
@@ -22,7 +30,8 @@ function Dial({ ratio }: { ratio: number }) {
           cx="45"
           cy="45"
           r="42"
-          initial={{ pathLength: 0 }}
+          initial={false}
+          transition={sweep}
           animate={{ pathLength: angle / 360 }}
           strokeLinecap="round"
           className="stroke-effect"
@@ -30,7 +39,8 @@ function Dial({ ratio }: { ratio: number }) {
       </svg>
       <div className="grid size-[75%] place-items-center rounded-full bg-linear-to-b from-[#656870] via-[#36393e] to-[#15161b] shadow-[0_4px_7px_#000a,0_0_0_2px_#101116,inset_0_1px_#aaa]">
         <motion.div
-          initial={{ rotate: -140 }}
+          initial={false}
+          transition={sweep}
           animate={{ rotate: angle - 140 }}
           className="flex size-[84%] justify-center rounded-full bg-[#303137] shadow-inner"
         >
@@ -44,13 +54,17 @@ function Fader({ ratio }: { ratio: number }) {
   return (
     <div aria-hidden className="relative my-1 h-16 w-1.5 rounded bg-black/60 sm:h-19">
       <div className="absolute inset-x-0 top-1/2 -mx-3 h-px bg-white/20" />
-      <div
+      <motion.div
+        initial={false}
+        transition={sweep}
         className="absolute inset-x-0 bottom-0 rounded bg-effect"
-        style={{ height: ratio * 100 + "%" }}
+        animate={{ height: ratio * 100 + "%" }}
       />
-      <div
+      <motion.div
+        initial={false}
+        transition={sweep}
         className="absolute left-1/2 h-3 w-7 -translate-x-1/2 translate-y-1/2 rounded-sm border-y border-white/25 bg-zinc-500 shadow-md"
-        style={{ bottom: ratio * 100 + "%" }}
+        animate={{ bottom: ratio * 100 + "%" }}
       />
     </div>
   );
