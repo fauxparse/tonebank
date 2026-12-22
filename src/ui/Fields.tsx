@@ -7,6 +7,3 @@ export function Field(props: ComponentProps<"label">) {
 export function Input(props: ComponentProps<"input">) {
   return <input className={control} {...props} />;
 }
-export function Select(props: ComponentProps<"select">) {
-  return <select className={control} {...props} />;
-}

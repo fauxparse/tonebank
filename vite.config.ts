@@ -7,7 +7,14 @@ export default defineConfig(({ mode }) => {
   return {
     build: {
       rolldownOptions: {
-        output: { codeSplitting: { groups: [{ name: "motion", test: /node_modules.*motion/ }] } },
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: "animate-ui", test: /node_modules.*@(animate-ui|base-ui|floating-ui)/ },
+              { name: "motion", test: /node_modules.*motion/ },
+            ],
+          },
+        },
       },
     },
     plugins: [

@@ -20,7 +20,7 @@ export function Finder({ choose }: { choose: (song: Song) => void }) {
     function shortcut(e: KeyboardEvent) {
       if (
         e.key === "/" &&
-        !document.querySelector("dialog") &&
+        !document.querySelector('dialog, [role="dialog"]') &&
         document.activeElement !== input.current
       ) {
         e.preventDefault();
