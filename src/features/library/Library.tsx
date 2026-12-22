@@ -26,19 +26,19 @@ export function Library() {
       <div className="grid gap-3 sm:grid-cols-2">
         {saved.map((s) => (
           <article
-            className="flex items-center gap-2 hardware p-3 motion-safe:transition-transform motion-safe:hover:-translate-y-0.5"
+            className="flex items-center gap-2 sheet p-3 transition-colors hover:border-rust/45 focus-within:border-rust/60"
             key={s.id + s.index}
           >
             <button
               onClick={() => recall(s)}
-              className="flex min-w-0 flex-1 items-center gap-4 text-left"
+              className="flex min-w-0 flex-1 items-center gap-4 text-left hover:text-rust"
             >
               <Cover song={s.track} />
               <span className="min-w-0">
                 <strong className="block truncate font-semibold">
                   {s.track.title} · {s.patches[s.index].name}
                 </strong>
-                <small className="block truncate text-muted">{s.track.artist}</small>
+                <small className="block truncate text-pencil">{s.track.artist}</small>
               </span>
             </button>
             <DownloadPatch session={s} />

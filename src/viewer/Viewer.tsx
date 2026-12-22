@@ -14,7 +14,7 @@ export function Viewer({ library }: { library: Session[] }) {
   const wrap = "mx-auto w-[92%] max-w-[1110px]";
   return (
     <>
-      <header className="bg-ink bg-grain text-paper">
+      <header className="masthead">
         <div className={wrap + " flex items-center justify-between py-5"}>
           <Link
             to="/"
@@ -50,14 +50,14 @@ export function Viewer({ library }: { library: Session[] }) {
                   key={item.id}
                   to="/"
                   search={{ recording: item.id }}
-                  className="hardware flex min-w-0 items-center gap-4 p-4 hover:text-flame"
+                  className="sheet flex min-w-0 items-center gap-4 p-4 hover:border-rust/50 hover:text-rust"
                 >
                   <Cover song={item.track} />
                   <div className="min-w-0">
                     <strong className="block truncate">
                       {item.track.title} · {item.patches[0].name}
                     </strong>
-                    <span className="block truncate text-sm text-muted">{item.track.artist}</span>
+                    <span className="block truncate text-sm text-pencil">{item.track.artist}</span>
                   </div>
                 </Link>
               ))}

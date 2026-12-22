@@ -30,7 +30,7 @@ export function Select<T extends string>({
     >
       <div className="mb-5 text-sm">
         <Primitive.Label className="mb-2 block">{label}</Primitive.Label>
-        <Primitive.Trigger className="group flex w-full items-center justify-between rounded-md border border-white/10 bg-[#373731] p-3 text-left transition-colors hover:border-white/25 aria-expanded:border-flame/60">
+        <Primitive.Trigger className="group flex w-full items-center justify-between inset-field p-3 text-left hover:border-muted/60">
           <Primitive.Value />
           <Icon
             name="down"
@@ -46,13 +46,13 @@ export function Select<T extends string>({
           alignItemWithTrigger={false}
           className="z-60"
         >
-          <Primitive.Popup className="max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-md border border-white/12 bg-[#35352e] p-1 text-sm text-white shadow-xl">
+          <Primitive.Popup className="max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overlay-panel p-1 text-sm">
             <Primitive.List>
               {options.map((option) => (
                 <Primitive.Item
                   key={option}
                   value={option}
-                  className="flex cursor-pointer items-center justify-between rounded-md px-3 py-2 outline-none select-none data-highlighted:bg-white/8 data-selected:text-flame"
+                  className="flex cursor-pointer items-center justify-between rounded-sm px-3 py-2 outline-none select-none data-highlighted:bg-white/8 data-selected:text-flame"
                 >
                   <Primitive.ItemText>{option}</Primitive.ItemText>
                   <Primitive.ItemIndicator>

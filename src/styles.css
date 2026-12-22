@@ -4,14 +4,17 @@
   --font-display: "Barlow Condensed", Impact, sans-serif;
   --font-brand: "Archivo Black", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
-  --color-paper: #f3efe5;
-  --color-ink: #20201c;
-  --color-flame: #ff5b24;
-  --color-rust: #ae3613;
-  --color-pencil: #666258;
-  --color-muted: #bfbbb1;
-  --color-panel: #282824;
-  --color-line: #484841;
+  --color-paper: #f5ecda;
+  --color-ink: #251f1b;
+  --color-flame: #ff692e;
+  --color-rust: #a43c19;
+  --color-pencil: #695a4d;
+  --color-muted: #d0bfae;
+  --color-panel: #302923;
+  --color-line: #5c4e42;
+  --color-stock: #fff7e7;
+  --color-well: #1c1714;
+  --color-overlay: #352d27;
   --background-image-grain: url("/grain.svg");
 }
 @theme inline {
@@ -19,7 +22,21 @@
 }
 @layer base {
   :root {
-    @apply bg-paper bg-grain text-ink;
+    @apply min-h-full bg-paper text-ink;
+    background-image:
+      var(--background-image-grain), radial-gradient(ellipse at 35% 0%, #fffbef, transparent 75%),
+      linear-gradient(110deg, #ad612009, transparent 45%, #aa53200d);
+  }
+  :where(button, a, input, textarea, [role="option"]) {
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms,
+      box-shadow 150ms,
+      opacity 150ms;
+  }
+  button:disabled {
+    cursor: default;
   }
   button {
     cursor: pointer;
@@ -40,8 +57,87 @@
 @utility lettering {
   @apply font-mono text-[11px] uppercase tracking-[.12em];
 }
+@utility faceplate {
+  background-image:
+    var(--background-image-grain), linear-gradient(to bottom, #fff2cb0e, transparent 55%, #12070021);
+}
+@utility masthead {
+  @apply faceplate bg-ink text-paper;
+  box-shadow:
+    inset 0 -1px #ffdb9929,
+    0 2px #180f09,
+    0 5px 12px #49260922;
+}
 @utility hardware {
-  @apply rounded-lg border border-black/80 bg-panel bg-grain text-paper shadow-[inset_0_1px_0_#ffffff26,0_3px_0_#141411,0_8px_12px_-5px_#231f1640];
+  @apply faceplate rounded-lg border border-black/80 bg-panel text-paper;
+  box-shadow:
+    inset 0 1px #ffebc933,
+    0 3px #18120e,
+    0 8px 14px -5px #43240855;
+}
+@utility sheet {
+  @apply rounded-sm border border-ink/20 bg-stock bg-grain text-ink;
+  box-shadow:
+    inset 0 1px #fff9,
+    0 2px 2px #49260914;
+}
+@utility overlay-panel {
+  @apply rounded-lg border border-white/15 bg-overlay bg-grain text-paper;
+  box-shadow:
+    inset 0 1px #fff3d910,
+    0 4px 8px #190d0726,
+    0 16px 36px #190d0740;
+}
+@utility inset-field {
+  @apply rounded-md border border-line bg-well text-paper;
+  box-shadow:
+    inset 0 2px 4px #10080466,
+    0 1px #fff4dd19;
+  &:is(:focus, :focus-within, [aria-expanded="true"]) {
+    border-color: var(--color-flame);
+    box-shadow:
+      inset 0 2px 4px #10080466,
+      0 0 0 3px #ff692e22;
+  }
+}
+@utility keycap {
+  @apply faceplate h-11 text-ink;
+  box-shadow:
+    inset 0 1px #fff9da88,
+    0 3px var(--edge),
+    0 4px 5px #30150530;
+  transition:
+    background-color 160ms,
+    box-shadow 120ms,
+    translate 120ms,
+    opacity 160ms;
+  &:enabled:active {
+    translate: 0 2px;
+    box-shadow:
+      inset 0 1px 2px #35180433,
+      0 1px var(--edge);
+    transition-duration: 60ms;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reveal,
+  dialog[open] {
+    animation: reveal 180ms cubic-bezier(0.2, 0.75, 0.3, 1);
+  }
+  dialog[open]::backdrop {
+    animation: fade-in 160ms ease-out;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

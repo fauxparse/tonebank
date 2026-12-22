@@ -76,7 +76,7 @@ export function Controls({
                     className="group grid h-19 w-15 place-items-center rounded focus-visible:outline-effect sm:h-23"
                   >
                     <span className="flex w-12 rounded-full bg-black/50 p-1 ring-1 ring-white/20 group-hover:ring-effect">
-                      <i className="size-5 rounded-full bg-zinc-400 transition group-aria-checked:translate-x-5 group-aria-checked:bg-effect" />
+                      <i className="size-5 rounded-full bg-muted faceplate shadow-[inset_0_1px_#fff9,0_2px_3px_#000a] transition group-aria-checked:translate-x-5 group-aria-checked:bg-effect" />
                     </span>
                   </button>
                 ) : (

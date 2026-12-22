@@ -50,7 +50,7 @@ export function SignalChain({
             transition={{ duration: 0.2, ease: "easeInOut" }}
             animate={{ opacity: 1, y: 0 }}
             style={{ "--accent": current.color } as CSSProperties}
-            className="col-start-1 row-start-1 min-w-0 rounded-sm bg-[#191916] bg-grain p-4 shadow-[inset_0_2px_5px_#000a,0_1px_#ffffff26] sm:p-5"
+            className="col-start-1 row-start-1 min-w-0 rounded-sm bg-well bg-grain p-4 shadow-[inset_0_2px_5px_#000a,0_1px_#ffffff26] sm:p-5"
           >
             <div className="flex flex-wrap items-center gap-3">
               <h2 className="border-l-[3px] border-effect pl-3 font-brand text-lg font-normal wrap-anywhere tracking-[-.04em]">

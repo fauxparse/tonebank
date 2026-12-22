@@ -24,7 +24,8 @@ function Level({
   change: (v: number) => void;
 }) {
   const adjust = (delta: number) => change(clamp(value + delta, rigScale));
-  const style = "size-6 rounded bg-ink/5 font-bold hover:bg-ink/10 disabled:opacity-30";
+  const style =
+    "size-6 rounded bg-ink/5 font-bold enabled:hover:bg-ink/10 enabled:active:bg-ink/20 disabled:opacity-30";
   return (
     <Row label={label}>
       <button
@@ -116,7 +117,7 @@ export function RigSettings({
     });
   }
   return (
-    <aside className="relative rounded-sm border border-ink/25 bg-[#faf7ee] bg-grain p-5 shadow-[0_2px_2px_#211a1114] sm:p-6">
+    <aside className="relative sheet p-5 sm:p-6">
       <div className="flex items-center gap-4 border-b-2 border-ink pb-3">
         <h2 className="font-display text-2xl leading-none font-extrabold tracking-wide uppercase">
           Rig settings

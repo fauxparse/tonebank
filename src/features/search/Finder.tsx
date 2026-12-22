@@ -55,10 +55,10 @@ export function Finder({
   return (
     <div
       className={
-        "relative flex min-w-0 flex-1 items-center gap-3 focus-within:text-flame transition-colors " +
+        "relative flex min-w-0 flex-1 items-center gap-3 focus-within:text-flame transition-[color,border-color,box-shadow] " +
         (standalone
-          ? "hardware h-15 px-5 text-muted sm:h-17 sm:px-6"
-          : "rounded-md border border-line bg-black/20 px-3 sm:px-4 h-11 text-muted focus-within:border-flame focus-within:bg-black/30")
+          ? "hardware focus-within:border-flame h-15 px-5 text-muted sm:h-17 sm:px-6"
+          : "inset-field px-3 sm:px-4 h-11 text-muted")
       }
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) show(false);
@@ -96,7 +96,11 @@ export function Finder({
         }}
       />
       {q ? (
-        <button onClick={() => set("")}>
+        <button
+          aria-label="Clear search"
+          className="rounded p-1 hover:bg-white/10"
+          onClick={() => set("")}
+        >
           <Icon name="close" />
         </button>
       ) : (
@@ -105,8 +109,8 @@ export function Finder({
       {open && q.trim() && (
         <div
           className={
-            "absolute top-full left-0 mt-2 z-30 text-muted overflow-auto rounded-md border border-line bg-[#2c2b26] shadow-2xl p-1.5 [&_p]:p-3 " +
-            (standalone ? "w-full max-h-[48dvh]" : "max-h-[55dvh] w-[92vw] md:w-full")
+            "absolute top-full -inset-x-px mt-2 z-30 text-muted overflow-auto overlay-panel reveal p-1.5 [&_p]:p-3 " +
+            (standalone ? "max-h-[48dvh]" : "max-h-[55dvh] w-[92vw] md:w-auto")
           }
         >
           {!items.length && (
@@ -123,8 +127,8 @@ export function Finder({
               id={"r" + i}
               key={i}
               className={
-                "flex w-full items-center text-left gap-3 rounded-md p-2 hover:bg-white/10 " +
-                (i === pos ? "bg-white/5" : "")
+                "flex w-full items-center text-left gap-3 rounded-xs p-2 hover:bg-stock/10 " +
+                (i === pos ? "bg-stock/8 shadow-[inset_2px_0_var(--color-flame)]" : "")
               }
               onClick={() => select(s)}
             >
@@ -139,7 +143,8 @@ export function Finder({
             </button>
           ))}
           <button
-            className="sticky -bottom-1.5 flex w-full items-center gap-3 border-t border-white/10 bg-[#2c2b26] p-3 hover:text-flame"
+            data-active={pos === items.length && items.length > 0}
+            className="data-[active=true]:text-flame sticky -bottom-1.5 flex w-full items-center gap-3 border-t border-white/10 bg-overlay bg-grain p-3 hover:text-flame"
             id={"r" + items.length}
             onClick={() => edit(true)}
           >

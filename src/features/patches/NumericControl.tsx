@@ -4,7 +4,7 @@ import { clamp, type Scale } from "./parameters";
 import { motion } from "motion/react";
 
 const dialArc = 280;
-const sweep = { duration: 0.36, ease: "easeInOut" } as const;
+const sweep = { duration: 0.24, ease: "easeOut" } as const;
 
 export function Dial({ ratio, dragging }: { ratio: number; dragging: boolean }) {
   const angle = dialArc * ratio;
@@ -43,15 +43,17 @@ export function Dial({ ratio, dragging }: { ratio: number; dragging: boolean }) 
           className="stroke-effect"
         />
       </svg>
-      <div className="grid size-[69%] place-items-center rounded-full bg-[repeating-conic-gradient(#141410_0deg_4deg,#393934_4deg_8deg)] shadow-[0_5px_7px_#000c,0_0_0_2px_#10100f,inset_0_1px_#fff4]">
-        <motion.div
-          initial={false}
-          transition={dragging ? { duration: 0 } : sweep}
-          animate={{ rotate: angle - dialArc / 2 }}
-          className="flex size-[82%] justify-center rounded-full bg-linear-to-b from-[#55554d] to-[#292924] shadow-[0_1px_3px_#000b,inset_0_1px_#fff3]"
-        >
-          <i className="-mt-1 h-[36%] w-[3px] rounded-xs bg-paper" />
-        </motion.div>
+      <div className="grid size-[69%] place-items-center rounded-full bg-[repeating-conic-gradient(#17120f_0deg_4deg,#443b32_4deg_8deg)] shadow-[0_5px_7px_#000c,0_0_0_2px_#10100f,inset_0_1px_#fff4]">
+        <div className="size-[82%] rounded-full bg-linear-to-b from-[#62574b] to-[#302923] shadow-[0_1px_3px_#000b,inset_0_1px_#fff3]">
+          <motion.div
+            initial={false}
+            transition={dragging ? { duration: 0 } : sweep}
+            animate={{ rotate: angle - dialArc / 2 }}
+            className="flex size-full justify-center"
+          >
+            <i className="-mt-1 h-[36%] w-[3px] rounded-xs bg-paper" />
+          </motion.div>
+        </div>
       </div>
     </div>
   );
@@ -69,7 +71,7 @@ export function Fader({ ratio, dragging }: { ratio: number; dragging: boolean })
       <motion.div
         initial={false}
         transition={dragging ? { duration: 0 } : sweep}
-        className="absolute left-1/2 h-3 w-7 -translate-x-1/2 translate-y-1/2 rounded-sm border-y border-white/25 bg-zinc-500 shadow-md"
+        className="absolute left-1/2 h-3 w-7 -translate-x-1/2 translate-y-1/2 rounded-sm border-y border-white/25 bg-linear-to-b from-muted via-pencil to-muted shadow-md"
         animate={{ bottom: ratio * 100 + "%" }}
       />
     </div>

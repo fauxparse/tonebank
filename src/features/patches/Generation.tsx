@@ -41,7 +41,7 @@ export function GenerationPanel({
           <AlbumModes record={song} mode="overview" />
         </div>
       )}
-      <section className="hardware relative flex flex-col items-center gap-5 p-6 sm:flex-row sm:gap-9 sm:p-8">
+      <section className="hardware reveal relative flex flex-col items-center gap-5 p-6 sm:flex-row sm:gap-9 sm:p-8">
         {!error ? <Turntable art={song.art} playing /> : <Cover song={song} />}
         <div className="min-w-0 flex-1 self-stretch content-center wrap-anywhere" role="status">
           <div className="text-sm font-bold text-muted">{song.artist}</div>

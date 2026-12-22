@@ -7,16 +7,15 @@ export function Button({
 }: ButtonProps & { variant?: "primary" | "secondary" | "ghost" }) {
   return (
     <AnimatedButton
-      hoverScale={1.01}
-      tapScale={0.98}
+      hoverScale={1}
+      tapScale={variant === "ghost" ? 0.94 : 1}
       className={clsx(
-        "inline-flex shrink-0 items-center justify-center gap-2 rounded font-bold text-sm transition-[box-shadow,background-color,translate] active:translate-y-0.5 active:shadow-none",
+        "inline-flex shrink-0 items-center justify-center gap-2 rounded font-bold text-sm disabled:opacity-65",
         {
-          primary:
-            "h-11 bg-flame px-5 text-ink hover:bg-[#ff7142] shadow-[inset_0_1px_#ffffff45,0_3px_0_#ac360f]",
+          primary: "keycap bg-flame px-5 [--edge:#ad3c13] enabled:hover:bg-[#ff804d]",
           secondary:
-            "h-11 border border-ink/30 bg-paper text-ink px-3 hover:bg-white/70 shadow-[0_2px_0_#b9b3a7]",
-          ghost: "size-10 text-muted hover:text-white hover:bg-white/8",
+            "keycap border border-ink/25 bg-stock px-3 [--edge:#bba98c] enabled:hover:bg-white",
+          ghost: "size-10 opacity-75 hover:opacity-100 hover:bg-current/8",
         }[variant],
         className,
       )}

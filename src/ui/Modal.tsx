@@ -15,7 +15,7 @@ export function Modal({
   }, []);
   return (
     <dialog
-      className="m-auto w-[min(410px,92%)] rounded-md border border-white/15 bg-panel p-6 text-white shadow-2xl backdrop:bg-black/65 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(410px,92%)] overlay-panel p-6 backdrop:bg-well/65 backdrop:backdrop-blur-sm"
       ref={ref}
       onCancel={close}
       onClick={(e) => {
@@ -25,7 +25,11 @@ export function Modal({
       <section>
         <div className="flex items-center justify-between mb-5">
           <h2>{title}</h2>
-          <button onClick={close} aria-label="Close">
+          <button
+            className="rounded p-1 text-muted hover:bg-white/8 hover:text-paper"
+            onClick={close}
+            aria-label="Close"
+          >
             <Icon name="close" />
           </button>
         </div>

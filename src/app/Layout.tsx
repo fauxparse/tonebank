@@ -13,7 +13,7 @@ export function Layout() {
     useRouterState({ select: (state) => state.location.pathname === "/" }) && !search.recording;
   return (
     <TonebankContext.Provider value={state}>
-      <header className="bg-ink bg-grain text-paper shadow-sm">
+      <header className="masthead">
         <div
           className={
             wrap +

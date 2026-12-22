@@ -9,7 +9,7 @@ export function Recording() {
   const { track, patches } = session;
   const allSaved = savedIndices.size === patches.length;
   return (
-    <section className="flex flex-wrap items-center gap-5 sm:gap-7">
+    <section className="reveal flex flex-wrap items-center gap-5 sm:gap-7">
       <RecordSleeve track={track} />
       <div className="min-w-0 flex-1 wrap-anywhere">
         <div className="text-sm font-bold tracking-tight sm:text-lg">{track.artist}</div>
@@ -46,7 +46,7 @@ export function Recording() {
           onClick={() => request(track)}
         >
           <Icon
-            className="motion-safe:transition-transform motion-safe:duration-500 group-hover:rotate-180"
+            className="motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:rotate-180"
             name="refresh"
             size={18}
           />
