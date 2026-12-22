@@ -1,3 +1,4 @@
+import { AlbumPage } from "./features/album/AlbumPage";
 import { createRoot } from "react-dom/client";
 import { createRootRoute, createRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -14,6 +15,7 @@ const root = createRootRoute({ component: Layout });
 const router = createRouter({
   routeTree: root.addChildren([
     createRoute({ getParentRoute: () => root, path: "/", component: Workspace }),
+    createRoute({ getParentRoute: () => root, path: "/album", component: AlbumPage }),
     createRoute({ getParentRoute: () => root, path: "/saved", component: Library }),
   ]),
 });

@@ -1,7 +1,7 @@
 import type { Connect } from "vite";
 import { settings, song, parse } from "../src/shared/rig.ts";
 import { query } from "./providers.ts";
-import { search } from "./search.ts";
+import { search, tracklist } from "./search.ts";
 import { patchPrompt } from "./prompt.ts";
 import { z } from "zod";
 export const api =
@@ -16,6 +16,10 @@ export const api =
         (req.headers.origin && req.headers.origin !== "http://" + req.headers.host)
       )
         throw Error("Local requests only");
+      if (url.pathname === "/api/tracks") {
+        const id = z.coerce.number().int().positive().parse(url.searchParams.get("id"));
+        return res.end(JSON.stringify(await tracklist(id)));
+      }
       if (url.pathname === "/api/search")
         return res.end(JSON.stringify(await search(url.searchParams.get("q") || "")));
       if (

@@ -2,6 +2,7 @@ import bank from "./bank.json" with { type: "json" };
 import { z } from "zod";
 export const catalog: Record<string, Record<string, string>> = bank;
 export const song = z.object({
+  collectionId: z.number().int().positive().optional(),
   title: z.string().max(300),
   artist: z.string().max(300),
   album: z.string().max(300),

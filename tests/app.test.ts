@@ -40,6 +40,16 @@ test("inspect an effect, save a patch, generate an album and recall the saved pa
   fireEvent.change(screen.getByLabelText("Find music"), { target: { value: "Gish" } });
   fireEvent.click(await screen.findByText("Gish"));
   await screen.findByRole("heading", { name: "Gish" });
+  fireEvent.change(screen.getByRole("textbox", { name: /one track per line/ }), {
+    target: { value: "Siva\nCrush" },
+  });
+  fireEvent.click(screen.getByText("Generate album overview"));
+  await screen.findByText("Save this patch");
+  fireEvent.click(screen.getByText("All tracks"));
+  await screen.findByText("Generate all 2 tracks");
+  fireEvent.click(screen.getByText("Overview"));
+  await screen.findByText("Save this patch");
+  expect(fetcher).toHaveBeenCalledTimes(2);
   expect(JSON.parse(fetcher.mock.calls[1][1].body)).toMatchObject({
     track: album,
     config: { provider: "GLM", effort: "enabled" },

@@ -15,7 +15,7 @@ export function Button({
           primary:
             "h-11 bg-flame px-5 text-ink hover:bg-[#ff7142] shadow-[inset_0_1px_#ffffff45,0_3px_0_#ac360f]",
           secondary:
-            "h-11 border border-ink/30 bg-paper px-3 hover:bg-white/70 shadow-[0_2px_0_#b9b3a7]",
+            "h-11 border border-ink/30 bg-paper text-ink px-3 hover:bg-white/70 shadow-[0_2px_0_#b9b3a7]",
           ghost: "size-10 text-muted hover:text-white hover:bg-white/8",
         }[variant],
         className,

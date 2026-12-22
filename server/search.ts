@@ -20,6 +20,7 @@ export async function search(term: string) {
           const title = kind === "Album" ? t.collectionName : t.trackName;
           if (title && t.artistName)
             items.set(kind + title + t.artistName, {
+              collectionId: t.collectionId,
               kind,
               title,
               artist: t.artistName,
@@ -35,4 +36,28 @@ export async function search(term: string) {
       .split(/\s+/)
       .reduce((n, w) => n + Number((s.artist + " " + s.title).toLowerCase().includes(w)), 0);
   return [...items.values()].sort((a, b) => score(b) - score(a));
+}
+
+type TrackRow = {
+  collectionId: number;
+  kind: string;
+  trackName: string;
+  artistName: string;
+  discNumber: number;
+  trackNumber: number;
+};
+export async function tracklist(id: number) {
+  const response = await fetch(
+    "https://itunes.apple.com/lookup?" +
+      new URLSearchParams({ id: String(id), entity: "song", limit: "200" }),
+    { signal: AbortSignal.timeout(12000) },
+  );
+  if (!response.ok) throw Error("Could not load the track list.");
+  const { results }: { results: TrackRow[] } = await response.json();
+  const tracks = results
+    .filter((t) => t.collectionId === id && t.kind === "song" && t.trackName)
+    .sort((a, b) => a.discNumber - b.discNumber || a.trackNumber - b.trackNumber)
+    .map((t) => ({ title: t.trackName, artist: t.artistName }));
+  if (!tracks.length) throw Error("No tracks found for this edition.");
+  return tracks;
 }

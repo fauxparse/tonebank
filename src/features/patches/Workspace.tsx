@@ -1,38 +1,38 @@
+import { Link } from "@tanstack/react-router";
 import { SimilarPatches } from "../library/SimilarPatches";
-import { LevelMeter } from "./LevelMeter";
+import { Generation } from "./Generation";
+import { AlbumModes } from "../album/AlbumModes";
 import { motion } from "motion/react";
 import { useTonebank } from "../../app/useTonebank";
 import { Recording } from "./Recording";
 import { SignalChain } from "./SignalChain";
 import { RigSettings } from "./RigSettings";
 import { Icon } from "../../ui/Icon";
-import { Button } from "../../ui/Button";
-import { Cover } from "../../ui/Cover";
+
 export function Workspace() {
-  const { session, setSession, generate, request, savedIndices, isSaved, toggleSave } =
-    useTonebank();
+  const { batch, session, setSession, generate, savedIndices, isSaved, toggleSave } = useTonebank();
   const { patches, index, id } = session;
   const patch = patches[index];
-  if (generate.isPending || generate.isError)
-    return (
-      <section className="flex flex-wrap items-center gap-4 hardware p-6">
-        <Cover song={generate.variables} />
-        <div className="min-w-0 flex-1 wrap-anywhere" role="status">
-          <h2>{generate.variables.title}</h2>
-          <p className="text-sm text-muted">{generate.error?.message || "Generating patches…"}</p>
-        </div>
-        {generate.isPending ? (
-          <LevelMeter />
-        ) : (
-          <Button onClick={() => request(generate.variables)}>Retry</Button>
-        )}
-        <Button variant="ghost" aria-label="Dismiss" onClick={() => generate.reset()}>
-          <Icon name="close" />
-        </Button>
-      </section>
-    );
+  if (generate.isPending || generate.isError) return <Generation />;
   return (
     <>
+      {session.track.kind === "Album" ? (
+        <div className="mb-5 flex justify-end">
+          <AlbumModes record={session.track} mode="overview" />
+        </div>
+      ) : (
+        batch.album &&
+        batch.album.tracks.length > 0 && (
+          <Link
+            to="/album"
+            className="mb-4 flex w-fit items-center gap-2 text-sm font-bold text-rust hover:underline"
+          >
+            <Icon name="record" size={18} />
+            {batch.album.record.title} · {batch.album.tracks.filter((t) => t.result).length}/
+            {batch.album.tracks.length} tracks
+          </Link>
+        )
+      )}
       <Recording />
       <div className="mt-6 mb-5 flex flex-wrap items-center justify-between gap-x-4 border-y border-ink/20">
         <nav

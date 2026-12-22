@@ -7,6 +7,7 @@ export function Recording() {
   const {
     session: { track, patches },
     request,
+    choose,
     savedIndices,
     saveAll,
   } = useTonebank();
@@ -24,7 +25,19 @@ export function Recording() {
         </h1>
         <p className="flex items-center gap-2 text-sm text-pencil">
           <Icon name="record" size={17} />
-          {track.kind === "Album" ? "Album" : track.album || "Song"}
+          {track.kind === "Album" ? (
+            "Album"
+          ) : track.album ? (
+            <button
+              className="text-left underline decoration-ink/25 underline-offset-4 hover:text-rust"
+              title="Open album"
+              onClick={() => choose({ ...track, title: track.album, kind: "Album" })}
+            >
+              {track.album}
+            </button>
+          ) : (
+            "Song"
+          )}
           {track.year && " · " + track.year}
         </p>
       </div>

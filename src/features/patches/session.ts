@@ -5,6 +5,7 @@ export const initial: Session = {
   id: "today",
   track: {
     title: "Today",
+    collectionId: 721207206,
     artist: "The Smashing Pumpkins",
     album: "Siamese Dream",
     kind: "Song",

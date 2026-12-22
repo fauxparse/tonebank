@@ -1,3 +1,4 @@
+import { useAlbum, sameAlbum } from "../features/album/useAlbum";
 import { createContext, useContext, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -16,13 +17,38 @@ export function useTonebankState() {
   });
   const [removing, confirmRemoval] = useState<Session>();
   const navigate = useNavigate();
+  const batch = useAlbum();
+  function choose(track: Song) {
+    if (track.kind === "Song") return request(track);
+    void navigate({ to: "/album" });
+    const previous = batch.album?.record;
+    const overview =
+      session.track.kind === "Album" && sameAlbum(session.track, track) ? session : undefined;
+    if (sameAlbum(previous, track)) {
+      if (overview) batch.cacheOverview(overview);
+      return;
+    }
+    batch.select(track, overview);
+  }
+  function saveAlbum() {
+    const completed = batch.album?.tracks.flatMap((t) => (t.result ? [t.result] : [])) ?? [];
+    const ids = new Set(completed.map((s) => s.id));
+    setSaved([
+      ...completed.flatMap((s) => s.patches.map((_, index) => ({ ...s, index }))),
+      ...saved.filter((s) => !ids.has(s.id)),
+    ]);
+  }
   const generate = useMutation({
     mutationFn: (track: Song) => api<Patch[]>("generate", { track, config }),
   });
   function request(track: Song) {
     void navigate({ to: "/" });
     generate.mutate(track, {
-      onSuccess: (patches) => setSession({ track, patches, index: 0, id: crypto.randomUUID() }),
+      onSuccess: (patches) => {
+        const result = { track, patches, index: 0, id: crypto.randomUUID() };
+        setSession(result);
+        if (track.kind === "Album") batch.cacheOverview(result);
+      },
     });
   }
   function recall(entry: Session) {
@@ -50,6 +76,7 @@ export function useTonebankState() {
       };
     }
     setSaved(saved.map(update));
+    batch.updateSessions(update);
     if (session.id === target.id) setSession(update(session));
   }
   function toggleSave() {
@@ -61,6 +88,9 @@ export function useTonebankState() {
     confirmRemoval(undefined);
   }
   return {
+    batch,
+    choose,
+    saveAlbum,
     session,
     setSession,
     saved,

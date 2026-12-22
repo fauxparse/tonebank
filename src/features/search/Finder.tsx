@@ -21,6 +21,7 @@ export function Finder({ choose }: { choose: (song: Song) => void }) {
       if (
         e.key === "/" &&
         !document.querySelector('dialog, [role="dialog"]') &&
+        !(e.target instanceof HTMLTextAreaElement) &&
         document.activeElement !== input.current
       ) {
         e.preventDefault();

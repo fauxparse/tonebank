@@ -8,7 +8,7 @@ import { Button } from "../ui/Button";
 const wrap = "mx-auto w-[92%] max-w-[1110px]";
 export function Layout() {
   const state = useTonebankState();
-  const { config, configure, request, saved, removing, remove, confirmRemoval } = state;
+  const { config, configure, choose, saved, removing, remove, confirmRemoval } = state;
   return (
     <TonebankContext.Provider value={state}>
       <header className="bg-ink bg-grain text-paper shadow-sm">
@@ -40,7 +40,7 @@ export function Layout() {
             </span>
           </Link>
           <div className="col-span-2 flex gap-2 md:col-span-1 md:col-start-2 md:row-start-1">
-            <Finder choose={request} />
+            <Finder choose={choose} />
             <SettingsPopover config={config} save={configure} />
           </div>
         </div>

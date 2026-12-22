@@ -51,3 +51,19 @@
     transition-duration: 0s !important;
   }
 }
+@keyframes signal {
+  from {
+    transform: scaleY(0.12);
+    opacity: 0.6;
+  }
+  45% {
+    transform: scaleY(0.95);
+    opacity: 1;
+  }
+  70% {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(0.75);
+  }
+}
