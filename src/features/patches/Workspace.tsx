@@ -36,6 +36,7 @@ export function Workspace() {
         batch.album.tracks.length > 0 && (
           <Link
             to="/album"
+            onClick={() => batch.cacheSession(session)}
             className="mb-4 flex w-fit items-center gap-2 text-sm font-bold text-rust hover:underline"
           >
             <Icon name="record" size={18} />

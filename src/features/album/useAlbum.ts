@@ -6,13 +6,46 @@ import { api } from "../../app/api";
 
 export type TrackTitle = Pick<Song, "title" | "artist">;
 type Track = TrackTitle & { result?: Session; error?: string };
-type Album = { record: Song; tracks: Track[]; overview?: Session; manual?: string };
+type Album = {
+  record: Song;
+  tracks: Track[];
+  overview?: Session;
+  source?: Session;
+  manual?: string;
+};
 export function sameAlbum(a: Song | undefined, b: Song) {
   if (!a) return false;
   return a.collectionId && b.collectionId
     ? a.collectionId === b.collectionId
     : a.title === b.title && a.artist === b.artist;
 }
+const normalize = (text: string) => text.trim().normalize().toLowerCase();
+
+export function withSourceTrack(list: Track[], source?: Session): Track[] {
+  if (!source) return list;
+  const { title, artist } = source.track;
+  const index = list.findIndex(
+    (t) => normalize(t.title) === normalize(title) && normalize(t.artist) === normalize(artist),
+  );
+  if (index < 0) return list;
+  const existing = list[index].result;
+  if (existing?.id === source.id && existing.index === source.index) return list;
+  return list.map((t, i) =>
+    i === index ? { title: t.title, artist: t.artist, result: source } : t,
+  );
+}
+
+function includeSession(album: Album, session?: Session): Album {
+  if (!session) return album;
+  const { track } = session;
+  if (track.kind === "Album")
+    return sameAlbum(album.record, track) ? { ...album, overview: session } : album;
+  if (!sameAlbum(album.record, { ...track, title: track.album })) return album;
+  if (!album.tracks.length) return { ...album, source: session };
+  const tracks = withSourceTrack(album.tracks, session);
+  return tracks === album.tracks ? album : { ...album, tracks };
+}
+
 const storageKey = "album";
 export function useAlbum() {
   const [album, setAlbum] = useState<Album | null>(() =>
@@ -46,6 +79,10 @@ export function useAlbum() {
       setPause(false);
       return;
     }
+    if (album.tracks[index].result) {
+      setRequests((queue) => queue.slice(1));
+      return;
+    }
     const { title, artist } = album.tracks[index];
     const song: Song = { ...album.record, album: album.record.title, kind: "Song", title, artist };
     function finish(outcome: Pick<Track, "result" | "error">) {
@@ -54,7 +91,9 @@ export function useAlbum() {
         (prev) =>
           prev && {
             ...prev,
-            tracks: prev.tracks.map((t, i) => (i === index ? { ...t, ...outcome } : t)),
+            tracks: prev.tracks.map((t, i) =>
+              i === index && !t.result ? { ...t, ...outcome } : t,
+            ),
           },
       );
     }
@@ -77,13 +116,23 @@ export function useAlbum() {
       },
     );
   }, [album, run, isPending, mutate, pauseRequested, requests]);
-  function select(record: Song, overview?: Session) {
+  function cacheSession(session: Session) {
+    setAlbum((prev) => prev && includeSession(prev, session));
+  }
+  function select(record: Song, session?: Session) {
     // Detach callbacks from the outgoing request before replacing its queue.
     reset();
     setRequests([]);
     setRun(null);
     setPause(false);
-    setAlbum({ record, tracks: [], overview });
+    setAlbum(includeSession({ record, tracks: [] }, session));
+  }
+  function resolveTracks(list: TrackTitle[]) {
+    setAlbum((prev) => {
+      if (!prev?.source || prev.tracks.length) return prev;
+      const tracks = withSourceTrack(list, prev.source);
+      return { ...prev, source: undefined, tracks: tracks === list ? [] : tracks };
+    });
   }
   function requestTrack(index: number, config: Settings, list: TrackTitle[]) {
     if (!album || (isPending && variables.index === index)) return;
@@ -91,6 +140,7 @@ export function useAlbum() {
     if (!tracks[index] || tracks[index].result) return;
     setAlbum({
       ...album,
+      source: undefined,
       tracks: tracks.map((track, i) => (i === index ? { ...track, error: undefined } : track)),
     });
     // Serve explicit clicks before the next album track without disturbing album order.
@@ -100,6 +150,7 @@ export function useAlbum() {
     if (run || !album || (!tracks.length && !album.tracks.length)) return;
     setAlbum({
       ...album,
+      source: undefined,
       tracks: album.tracks.length
         ? album.tracks.map(({ error: _error, ...track }) => track)
         : tracks,
@@ -107,25 +158,25 @@ export function useAlbum() {
     setPause(false);
     setRun(config);
   }
-  function restart(config: Settings) {
-    if (!album || !album.tracks.length || run || isPending || requests.length) return;
-    setAlbum({ ...album, tracks: album.tracks.map(({ title, artist }) => ({ title, artist })) });
+  function restart(config: Settings, tracks: TrackTitle[]) {
+    if (!album || !tracks.length || run || isPending || requests.length) return;
+    setAlbum({
+      ...album,
+      source: undefined,
+      tracks: tracks.map(({ title, artist }) => ({ title, artist })),
+    });
     setPause(false);
     setRun(config);
   }
   function setManual(manual: string) {
     setAlbum((prev) => prev && { ...prev, manual });
   }
-  function cacheOverview(entry: Session) {
-    setAlbum((prev) =>
-      prev && sameAlbum(prev.record, entry.track) ? { ...prev, overview: entry } : prev,
-    );
-  }
   function updateSessions(update: (s: Session) => Session) {
     setAlbum(
       (prev) =>
         prev && {
           ...prev,
+          source: prev.source && update(prev.source),
           overview: prev.overview && update(prev.overview),
           tracks: prev.tracks.map((t) => (t.result ? { ...t, result: update(t.result) } : t)),
         },
@@ -137,7 +188,8 @@ export function useAlbum() {
     requestTrack,
     queued: requests.map((item) => item.index),
     restart,
-    cacheOverview,
+    cacheSession,
+    resolveTracks,
     setManual,
     start,
     running: !!run,

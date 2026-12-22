@@ -21,17 +21,10 @@ export function useTonebankState() {
   function choose(track: Song) {
     if (track.kind === "Song") return request(track);
     void navigate({ to: "/album" });
-    const previous = batch.album?.record;
-    const overview =
-      session.track.kind === "Album" && sameAlbum(session.track, track) ? session : undefined;
-    if (sameAlbum(previous, track)) {
-      if (overview) batch.cacheOverview(overview);
-      return;
-    }
-    batch.select(track, overview);
+    if (sameAlbum(batch.album?.record, track)) batch.cacheSession(session);
+    else batch.select(track, session);
   }
-  function saveAlbum() {
-    const completed = batch.album?.tracks.flatMap((t) => (t.result ? [t.result] : [])) ?? [];
+  function saveAlbum(completed: Session[]) {
     const ids = new Set(completed.map((s) => s.id));
     setSaved([
       ...completed.flatMap((s) => s.patches.map((_, index) => ({ ...s, index }))),
@@ -47,7 +40,7 @@ export function useTonebankState() {
       onSuccess: (patches) => {
         const result = { track, patches, index: 0, id: crypto.randomUUID() };
         setSession(result);
-        if (track.kind === "Album") batch.cacheOverview(result);
+        batch.cacheSession(result);
       },
     });
   }

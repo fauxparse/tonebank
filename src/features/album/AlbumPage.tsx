@@ -12,7 +12,7 @@ import { Icon } from "../../ui/Icon";
 import { Modal } from "../../ui/Modal";
 import { LevelMeter } from "../patches/LevelMeter";
 import { Turntable } from "../../ui/Turntable";
-import type { TrackTitle } from "./useAlbum";
+import { withSourceTrack, type TrackTitle } from "./useAlbum";
 import type { Song } from "../../shared/rig";
 
 export function AlbumPage() {
@@ -25,16 +25,19 @@ export function AlbumPage() {
 function Album({ record }: { record: Song }) {
   const { batch, recall, config, saved, saveAlbum } = useTonebank();
   const { album, running, active, pauseRequested } = batch;
-  const tracks = album?.tracks ?? [];
+  const hasTracks = !!album?.tracks.length;
   const [restarting, setRestarting] = useState(false);
   const manual = album?.manual ?? "";
   const lookup = useQuery({
     queryKey: ["tracks", record.collectionId],
     queryFn: () => api<TrackTitle[]>("tracks?id=" + record.collectionId),
-    enabled: !!record.collectionId && !tracks.length,
+    enabled: !!record.collectionId && !hasTracks,
     staleTime: Infinity,
     retry: 1,
   });
+  useEffect(() => {
+    if (lookup.data && album?.source) batch.resolveTracks(lookup.data);
+  }, [lookup.data, album?.source, batch]);
   const list =
     lookup.data ??
     manual
@@ -42,6 +45,7 @@ function Album({ record }: { record: Song }) {
       .map((x) => x.trim())
       .filter(Boolean)
       .map((title) => ({ title, artist: record.artist }));
+  const tracks = hasTracks ? album.tracks : withSourceTrack(list, album?.source);
   const [selected, setSelected] = useState<number>();
   const target = selected === undefined ? undefined : tracks[selected];
   const result = target?.result;
@@ -54,7 +58,7 @@ function Album({ record }: { record: Song }) {
   function openTrack(i: number) {
     const ready = tracks[i]?.result;
     if (ready) return recall(ready);
-    batch.requestTrack(i, config, list);
+    batch.requestTrack(i, config, tracks);
     setSelected(i);
   }
   const busy = running || active >= 0 || batch.queued.length > 0;
@@ -84,7 +88,7 @@ function Album({ record }: { record: Song }) {
     );
   }
   const completed = tracks.flatMap((t) => (t.result ? [t.result] : []));
-  const count = tracks.length || list.length;
+  const count = tracks.length;
   const remaining = count - completed.length;
   const allSaved = completed.every((s) =>
     s.patches.every((_, i) => saved.some((entry) => entry.id === s.id && entry.index === i)),
@@ -149,7 +153,11 @@ function Album({ record }: { record: Song }) {
             className="w-full disabled:cursor-default disabled:opacity-60"
             disabled={running ? pauseRequested : !count}
             onClick={() =>
-              running ? batch.pause() : remaining ? batch.start(config, list) : setRestarting(true)
+              running
+                ? batch.pause()
+                : remaining
+                  ? batch.start(config, tracks)
+                  : setRestarting(true)
             }
           >
             {running
@@ -158,7 +166,7 @@ function Album({ record }: { record: Song }) {
                 : "Pause after track"
               : !count
                 ? "Generate tracks"
-                : !tracks.length
+                : !hasTracks && !completed.length
                   ? "Generate all " + count + " tracks"
                   : !remaining
                     ? "Regenerate album"
@@ -170,7 +178,7 @@ function Album({ record }: { record: Song }) {
             disabled={!completed.length || allSaved}
             className="w-full disabled:cursor-default disabled:opacity-60"
             variant="secondary"
-            onClick={saveAlbum}
+            onClick={() => saveAlbum(completed)}
           >
             <Icon name={completed.length && allSaved ? "check" : "bookmark"} size={16} />
             {completed.length && allSaved
@@ -181,7 +189,7 @@ function Album({ record }: { record: Song }) {
           </Button>
         </div>
       </section>
-      {!tracks.length && !lookup.data && !lookup.isFetching && (
+      {!hasTracks && !lookup.data && !lookup.isFetching && (
         <label className="mt-6 block font-bold">
           {lookup.isError ? "Track list unavailable. " : ""}Enter one track per line
           <textarea
@@ -194,7 +202,7 @@ function Album({ record }: { record: Song }) {
       )}
       <div className="mt-6 flex h-9 items-center justify-between border-b border-ink/25">
         <h2 className="lettering">Track list</h2>
-        {!!tracks.length && !!remaining && (
+        {hasTracks && !!remaining && (
           <button
             disabled={busy}
             title={busy ? "Pause before restarting" : undefined}
@@ -206,8 +214,8 @@ function Album({ record }: { record: Song }) {
         )}
       </div>
       <ol className="divide-y divide-ink/15">
-        {(tracks.length ? tracks : list).map((song, i) => {
-          const { result, error } = tracks[i] ?? {};
+        {tracks.map((song, i) => {
+          const { result, error } = song;
           return (
             <li key={i}>
               <button
@@ -249,7 +257,7 @@ function Album({ record }: { record: Song }) {
           <Button
             className="mt-5"
             onClick={() => {
-              batch.restart(config);
+              batch.restart(config, tracks);
               setRestarting(false);
             }}
           >
